@@ -1,362 +1,42 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <base target="_top">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Outbound Management System</title>
-  <script src="https://www.gstatic.com/charts/loader.js"></script>
-  <style>
-    :root{--navy:#172033;--muted:#667085;--line:#e5e9f0;--bg:#f5f7fb;--green:#16865b;--red:#c0392b}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--navy)}
-    .app{display:flex;min-height:100vh}.sidebar{width:245px;background:#111a2b;color:#fff;padding:24px 16px;flex-shrink:0}
-    .brand{font-size:18px;font-weight:800;letter-spacing:.3px;margin:4px 10px 28px}.brand small{display:block;color:#9aa7bd;font-size:11px;font-weight:500;margin-top:6px}
-    .nav button{width:100%;border:0;background:transparent;color:#cbd5e1;text-align:left;padding:13px 12px;border-radius:9px;margin:3px 0;cursor:pointer;font-size:14px}
-    .nav button.active,.nav button:hover{background:#26344d;color:#fff}.main{flex:1;min-width:0;padding:26px 30px}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.top h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:6px}
-    .user-pill{background:#fff;border:1px solid var(--line);padding:10px 13px;border-radius:30px;font-size:12px;color:#526078}
-    .page{display:none}.page.active{display:block}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
-    .card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 2px 8px rgba(20,35,60,.025)}
-    .metric-label{font-size:12px;color:var(--muted)}.metric{font-size:27px;font-weight:800;margin-top:10px}.metric-note{font-size:11px;color:#8a94a6;margin-top:6px}
-    .panel{margin-bottom:16px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h3{font-size:15px;margin:0}
-    .grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
-    label{font-size:12px;color:#526078;font-weight:700}input,select,textarea{width:100%;border:1px solid #d8dee8;border-radius:8px;padding:11px 12px;font:14px Arial;background:#fff;color:var(--navy);outline:none}
-    input:focus,select:focus,textarea:focus{border-color:#627da8;box-shadow:0 0 0 3px rgba(98,125,168,.12)}
-    .row{display:flex;gap:12px;align-items:end}.row>*{flex:1}.btn{border:0;border-radius:8px;padding:11px 15px;font-size:13px;font-weight:700;cursor:pointer;background:var(--navy);color:#fff}
-    .btn.secondary{background:#edf1f7;color:#24334e}.btn.green{background:var(--green)}.btn.red{background:#fff0ef;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}
-    .entry-line{display:grid;grid-template-columns:1fr 150px 38px;gap:9px;margin-bottom:9px}.entry-line button{border:0;border-radius:8px;background:#fff0ef;color:var(--red);font-size:18px;cursor:pointer}
-    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left}th{background:#f7f9fc;color:#59667d;font-weight:700}
-    .tag{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;background:#eaf7f0;color:#16734f}.muted{color:var(--muted)}.empty{text-align:center;padding:28px;color:#8993a4;font-size:13px}
-    .toolbar{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.toolbar .field{min-width:150px;margin:0}.toast{position:fixed;right:22px;bottom:22px;padding:13px 17px;background:#172033;color:#fff;border-radius:9px;box-shadow:0 8px 30px #17203333;display:none;z-index:5;font-size:13px;max-width:360px}
-    .toast.error{background:#a93226}.loading{opacity:.55;pointer-events:none}.small{font-size:11px;color:var(--muted)}.product-admin{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    @media(max-width:900px){.sidebar{width:205px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
-    @media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:12px}.brand{margin:4px 8px 10px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto}.main{padding:18px 13px}.top{align-items:flex-start}.top h1{font-size:20px}.user-pill{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:13px}.metric{font-size:22px}.product-admin{grid-template-columns:1fr}.entry-line{grid-template-columns:1fr 95px 34px}.row{display:block}.row .field{margin-bottom:12px}}
-  </style>
-</head>
-<body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">OUTBOUND <span style="color:#7dd3a7">MANAGEMENT</span><small>DAILY OPERATIONS PANEL</small></div>
-    <nav class="nav">
-      <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
-      <button data-page="entry">＋ &nbsp; Outbound Entry</button>
-      <button data-page="products">▣ &nbsp; Products</button>
-      <button data-page="reports">▤ &nbsp; Reports & Export</button>
-      <button data-page="history">◷ &nbsp; Entry History</button>
-    </nav>
-  </aside>
-  <main class="main">
-    <div class="top"><div><h1 id="pageTitle">Dashboard</h1><div class="sub" id="pageSub">Your outbound operation at a glance</div></div><div class="user-pill" id="sheetName">Google Sheets Connected</div></div>
-
-    <section class="page active" id="page-dashboard">
-      <div class="cards">
-        <div class="card"><div class="metric-label">Selected Period Outbound</div><div class="metric" id="metricTotal">0</div><div class="metric-note">Total units dispatched</div></div>
-        <div class="card"><div class="metric-label">Today's Outbound</div><div class="metric" id="metricToday">0</div><div class="metric-note">Based on today's date</div></div>
-        <div class="card"><div class="metric-label">Active Products</div><div class="metric" id="metricProducts">0</div><div class="metric-note">Available for entry</div></div>
-        <div class="card"><div class="metric-label">Top Product</div><div class="metric" id="metricTop" style="font-size:19px">—</div><div class="metric-note">Highest quantity in period</div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h3>Dashboard Date Filter</h3><button class="btn secondary" onclick="loadDashboard()">Apply Filter</button></div>
-        <div class="row">
-          <div class="field"><label>From Date</label><input type="date" id="dashFrom"></div>
-          <div class="field"><label>To Date</label><input type="date" id="dashTo"></div>
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="panel"><div class="panel-head"><h3>Daily Outbound Trend</h3></div><div id="dailyChart" style="height:280px"><div class="empty">Loading chart…</div></div></div>
-        <div class="panel"><div class="panel-head"><h3>Product-wise Outbound</h3></div><div id="productChart" style="height:280px"><div class="empty">Loading chart…</div></div></div>
-      </div>
-      <div class="panel"><div class="panel-head"><h3>Product Performance</h3></div><div class="table-wrap" id="productPerformance"></div></div>
-    </section>
-
-    <section class="page" id="page-entry">
-      <div class="grid2">
-        <div class="panel">
-          <div class="panel-head"><h3>Daily Outbound Submission</h3><span class="tag">Multiple products</span></div>
-          <div class="field"><label>Outbound Date</label><input type="date" id="entryDate"></div>
-          <div class="panel-head" style="margin:18px 0 10px"><h3>Product & Quantity</h3><button class="btn secondary" type="button" onclick="addEntryLine()">＋ Add Product</button></div>
-          <div id="entryLines"></div>
-          <div class="field"><label>Remarks (Optional)</label><textarea id="remarks" rows="2" placeholder="Any note about this outbound batch…"></textarea></div>
-          <button class="btn green" id="saveBtn" onclick="submitOutbound()" style="width:100%">Submit / Update Outbound</button>
-          <p class="small">For the same date and product, submitting again replaces the saved quantity; it does not add to it.</p>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Existing Entries for Selected Date</h3><button class="btn secondary" onclick="loadDateEntries()">Refresh</button></div>
-          <div class="small" style="margin-bottom:12px">Choose a date to load its saved quantities into the form.</div>
-          <div id="dateEntries"><div class="empty">Select a date to view existing entries.</div></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="page" id="page-products">
-      <div class="product-admin">
-        <div class="panel">
-          <div class="panel-head"><h3>Add New Product</h3></div>
-          <div class="field"><label>Product Name</label><input id="newProductName" placeholder="Enter product name"></div>
-          <button class="btn green" onclick="createProduct()">Add Product</button>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Product Management</h3></div>
-          <div class="small">Inactive products are hidden from new entries but remain in historical reports.</div>
-          <div id="productList" style="margin-top:12px"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="page" id="page-reports">
-      <div class="panel">
-        <div class="panel-head"><h3>Outbound Report & Export</h3><span class="tag">Date × Product Matrix</span></div>
-        <div class="toolbar">
-          <div class="field"><label>From Date</label><input type="date" id="reportFrom"></div>
-          <div class="field"><label>To Date</label><input type="date" id="reportTo"></div>
-          <button class="btn secondary" onclick="loadReport()">Apply</button>
-          <button class="btn" onclick="downloadExport('xlsx')">Excel (.xlsx)</button>
-          <button class="btn secondary" onclick="downloadExport('pdf')">PDF</button>
-          <button class="btn secondary" onclick="downloadExport('csv')">CSV</button>
-        </div>
-      </div>
-      <div class="panel"><div class="panel-head"><h3>Report Preview</h3></div><div class="table-wrap" id="reportTable"></div></div>
-    </section>
-
-    <section class="page" id="page-history">
-      <div class="panel">
-        <div class="panel-head"><h3>Entry History & Audit Log</h3><button class="btn secondary" onclick="loadHistory()">Refresh History</button></div>
-        <div class="small" style="margin-bottom:12px">Records show creation and quantity changes. Product setup changes are also logged.</div>
-        <div class="table-wrap" id="historyTable"></div>
-      </div>
-    </section>
-  </main>
-</div>
-<div class="toast" id="toast"></div>
-
+<!DOCTYPE html><html><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--navy:#17243a;--blue:#3867e8;--bg:#f4f6fa;--line:#e6eaf0;--text:#202b3c;--muted:#778397;--red:#d64545;--green:#16865b}*{box-sizing:border-box}body{margin:0;font:14px Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:600}button.secondary{background:#e9eefb;color:#2d50b5}button.danger{background:#fff0f0;color:#b52d2d}button:disabled{opacity:.5;cursor:not-allowed}.layout{display:flex;min-height:100vh}.sidebar{width:235px;background:var(--navy);color:#fff;padding:22px 14px;flex-shrink:0}.brand{font-size:18px;font-weight:800;padding:4px 10px 22px}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#c8d1df;text-align:left;font-weight:500;padding:11px 12px}.nav button.active,.nav button:hover{background:#2a3b57;color:#fff}.main{flex:1;min-width:0;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}.top h1{margin:0;font-size:24px}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:16px 0}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.card small{color:var(--muted)}.card strong{display:block;font-size:25px;margin-top:9px}.panel{margin-bottom:16px}.panel h3{margin:0 0 14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select,.field input,.field select,.field textarea{border:1px solid #dce2eb;border-radius:8px;padding:10px;background:#fff;min-width:0}.toolbar input{flex:1;min-width:160px}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:12px;font-weight:700;color:#5d6879}.field input,.field select,.field textarea{width:100%}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:#667286;background:#f8f9fc;font-weight:700}.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;background:#edf1f7}.pill.red{background:#ffeded;color:#bd3333}.pill.green{background:#e8f7ef;color:#16784f}.pill.yellow{background:#fff6dc;color:#966d00}.rowline{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr auto;gap:8px;align-items:center;margin-bottom:8px}.rowline input,.rowline select{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px}.hidden{display:none!important}.notice{padding:11px 14px;border-radius:8px;background:#edf3ff;color:#3155a5;margin:10px 0}.notice.error{background:#fff0f0;color:#b52d2d}.notice.success{background:#eaf8f0;color:#18794e}.actions{display:flex;gap:7px}.empty{text-align:center;color:var(--muted);padding:30px}.chartrow{display:flex;align-items:center;gap:10px;margin:9px 0}.bar{height:9px;background:#5a7bea;border-radius:8px;min-width:2px}.modal{position:fixed;inset:0;background:#10182888;display:grid;place-items:center;padding:16px;z-index:5}.modalbox{background:#fff;border-radius:14px;padding:20px;width:min(600px,100%);max-height:90vh;overflow:auto}.mobilehead{display:none}
+@media(max-width:850px){.sidebar{width:190px}.main{padding:16px}}@media(max-width:650px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:5px 8px 10px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px}.main{padding:13px}.top h1{font-size:20px}.grid2{grid-template-columns:1fr}.rowline{grid-template-columns:1fr 1fr}.rowline .wide{grid-column:1/-1}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><div class="layout"><aside class="sidebar"><div class="brand" id="brand">INVENTORY</div><nav class="nav" id="nav"></nav></aside><main class="main"><header class="top"><div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="subtitle">Inventory overview</div></div><button class="secondary" onclick="loadPage()">↻ Refresh</button></header><div id="app"><div class="empty">Loading application…</div></div></main></div><div id="modal"></div><div id="toast"></div>
 <script>
-  let appData = {products:[]};
-  let chartsReady = false;
-  google.charts.load('current', {packages:['corechart']});
-  google.charts.setOnLoadCallback(() => { chartsReady = true; });
-
-  document.querySelectorAll('.nav button').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
-  document.getElementById('entryDate').addEventListener('change', loadDateEntries);
-
-  function showPage(page) {
-    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
-    const labels = {
-      dashboard:['Dashboard','Your outbound operation at a glance'],
-      entry:['Outbound Entry','Submit multiple products for any date'],
-      products:['Product Management','Manage your active product list'],
-      reports:['Reports & Export','Review and download date-wise reports'],
-      history:['Entry History','Track changes and submissions']
-    };
-    document.getElementById('pageTitle').textContent = labels[page][0];
-    document.getElementById('pageSub').textContent = labels[page][1];
-    if (page === 'entry' && !document.getElementById('entryLines').children.length) addEntryLine();
-    if (page === 'products') renderProducts();
-    if (page === 'reports') loadReport();
-    if (page === 'history') loadHistory();
-  }
-
-  function callServer(fn, args, success, failure) {
-    document.body.classList.add('loading');
-    const runner = google.script.run.withSuccessHandler(result => {
-      document.body.classList.remove('loading');
-      if (success) success(result);
-    }).withFailureHandler(err => {
-      document.body.classList.remove('loading');
-      const message = err && err.message ? err.message : String(err);
-      if (failure) failure(message); else toast(message, true);
-    });
-    runner[fn](...(args || []));
-  }
-
-  function init() {
-    callServer('getInitialData', [], data => {
-      appData = data;
-      document.getElementById('sheetName').textContent = data.spreadsheetName || 'Google Sheets Connected';
-      document.getElementById('entryDate').value = data.today;
-      addEntryLine();
-      renderProducts();
-      renderDashboard(data.dashboard);
-      loadDateEntries();
-    });
-  }
-
-  function toast(message, error) {
-    const el = document.getElementById('toast');
-    el.textContent = message;
-    el.className = 'toast' + (error ? ' error' : '');
-    el.style.display = 'block';
-    clearTimeout(window.toastTimer);
-    window.toastTimer = setTimeout(() => el.style.display = 'none', 3800);
-  }
-
-  function activeProducts() { return (appData.products || []).filter(p => p.status === 'Active'); }
-
-  function addEntryLine(selectedId, quantity) {
-    const wrap = document.createElement('div');
-    wrap.className = 'entry-line';
-    const select = document.createElement('select');
-    select.innerHTML = '<option value="">Select product</option>';
-    activeProducts().forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = p.id; opt.textContent = p.name;
-      if (p.id === selectedId) opt.selected = true;
-      select.appendChild(opt);
-    });
-    const input = document.createElement('input');
-    input.type = 'number'; input.min = '1'; input.step = '1'; input.placeholder = 'Quantity';
-    if (quantity !== undefined && quantity !== null) input.value = quantity;
-    const remove = document.createElement('button');
-    remove.type = 'button'; remove.textContent = '×'; remove.title = 'Remove row';
-    remove.onclick = () => { wrap.remove(); if (!document.getElementById('entryLines').children.length) addEntryLine(); };
-    wrap.append(select, input, remove);
-    document.getElementById('entryLines').appendChild(wrap);
-  }
-
-  function submitOutbound() {
-    const date = document.getElementById('entryDate').value;
-    const lines = [...document.querySelectorAll('#entryLines .entry-line')];
-    const items = lines.map(line => ({
-      productId: line.querySelector('select').value,
-      quantity: Number(line.querySelector('input').value)
-    })).filter(i => i.productId || i.quantity);
-    if (!date) return toast('Please select an outbound date.', true);
-    if (!items.length || items.some(i => !i.productId || !Number.isInteger(i.quantity) || i.quantity <= 0))
-      return toast('Select a product and enter a whole-number quantity for every row.', true);
-    if (new Set(items.map(i => i.productId)).size !== items.length)
-      return toast('A product is listed more than once. Keep one row per product.', true);
-    const btn = document.getElementById('saveBtn');
-    btn.disabled = true; btn.textContent = 'Saving…';
-    callServer('saveOutbound', [{date, items, remarks:document.getElementById('remarks').value}], result => {
-      btn.disabled = false; btn.textContent = 'Submit / Update Outbound';
-      toast(result.message + ' ' + result.results.length + ' product(s) processed.');
-      document.getElementById('remarks').value = '';
-      loadDateEntries(); loadDashboard(); loadReport(); loadHistory();
-    }, message => { btn.disabled = false; btn.textContent = 'Submit / Update Outbound'; toast(message, true); });
-  }
-
-  function loadDateEntries() {
-    const date = document.getElementById('entryDate').value;
-    if (!date) return;
-    callServer('getEntriesForDate', [date], entries => {
-      const target = document.getElementById('dateEntries');
-      if (!entries.length) { target.innerHTML = '<div class="empty">No saved outbound for this date.</div>'; return; }
-      target.innerHTML = '<table><thead><tr><th>Product</th><th>Quantity</th><th>Remarks</th><th>Action</th></tr></thead><tbody>' +
-        entries.map(e => `<tr><td>${escapeHtml(e.product)}</td><td><b>${formatNumber(e.quantity)}</b></td><td>${escapeHtml(e.remarks || '—')}</td><td><button class="btn secondary" onclick="loadEntryIntoForm('${escapeAttr(e.productId)}',${e.quantity})">Edit</button></td></tr>`).join('') +
-        '</tbody></table>';
-    });
-  }
-
-  function loadEntryIntoForm(productId, quantity) {
-    const lines = document.getElementById('entryLines');
-    lines.innerHTML = '';
-    addEntryLine(productId, quantity);
-    toast('Entry loaded. Change the quantity and submit to update.');
-  }
-
-  function createProduct() {
-    const input = document.getElementById('newProductName');
-    const name = input.value.trim();
-    if (!name) return toast('Enter a product name.', true);
-    callServer('addProduct', [name], result => {
-      appData.products = result.products; input.value = ''; renderProducts();
-      document.getElementById('entryLines').innerHTML = ''; addEntryLine();
-      toast('Product added successfully.');
-    });
-  }
-
-  function renderProducts() {
-    const target = document.getElementById('productList');
-    if (!target) return;
-    if (!appData.products || !appData.products.length) { target.innerHTML = '<div class="empty">No products added yet.</div>'; return; }
-    target.innerHTML = appData.products.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f5"><div><b style="font-size:13px">${escapeHtml(p.name)}</b><div class="small">${p.status}</div></div><button class="btn ${p.status==='Active'?'red':'secondary'}" onclick="toggleProduct('${escapeAttr(p.id)}','${p.status==='Active'?'Inactive':'Active'}')">${p.status==='Active'?'Deactivate':'Activate'}</button></div>`).join('');
-  }
-
-  function toggleProduct(id, status) {
-    callServer('setProductStatus', [id, status], result => {
-      appData.products = result.products; renderProducts();
-      document.getElementById('entryLines').innerHTML = ''; addEntryLine();
-      toast('Product status updated.');
-    });
-  }
-
-  function loadDashboard() {
-    callServer('getDashboardData', [{from:document.getElementById('dashFrom').value,to:document.getElementById('dashTo').value}], renderDashboard);
-  }
-
-  function renderDashboard(data) {
-    document.getElementById('metricTotal').textContent = formatNumber(data.totalOutbound);
-    document.getElementById('metricToday').textContent = formatNumber(data.todayOutbound);
-    document.getElementById('metricProducts').textContent = formatNumber(data.activeProducts);
-    document.getElementById('metricTop').textContent = data.topProduct || '—';
-    const rows = data.productTotals || [];
-    document.getElementById('productPerformance').innerHTML = rows.length ?
-      '<table><thead><tr><th>Rank</th><th>Product</th><th>Total Outbound</th></tr></thead><tbody>' +
-      rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.name)}</td><td><b>${formatNumber(r.quantity)}</b></td></tr>`).join('') +
-      '</tbody></table>' : '<div class="empty">No outbound data in this period.</div>';
-    drawCharts(data);
-  }
-
-  function drawCharts(data) {
-    if (!chartsReady) { setTimeout(() => drawCharts(data), 300); return; }
-    const daily = [['Date','Quantity']].concat((data.dailyTotals||[]).map(d=>[d.date,d.quantity]));
-    const products = [['Product','Quantity']].concat((data.productTotals||[]).slice(0,8).map(p=>[p.name,p.quantity]));
-    const dailyEl = document.getElementById('dailyChart'), productEl = document.getElementById('productChart');
-    if (daily.length === 1) dailyEl.innerHTML = '<div class="empty">No daily data available.</div>';
-    else new google.visualization.ColumnChart(dailyEl).draw(google.visualization.arrayToDataTable(daily), {legend:{position:'none'},height:270,chartArea:{left:45,top:15,width:'85%',height:'75%'},vAxis:{minValue:0},colors:['#258a65']});
-    if (products.length === 1) productEl.innerHTML = '<div class="empty">No product data available.</div>';
-    else new google.visualization.BarChart(productEl).draw(google.visualization.arrayToDataTable(products), {legend:{position:'none'},height:270,chartArea:{left:110,top:15,width:'72%',height:'80%'},hAxis:{minValue:0},colors:['#526f9e']});
-  }
-
-  function loadReport() {
-    const filters = {from:document.getElementById('reportFrom').value,to:document.getElementById('reportTo').value};
-    callServer('exportReport', ['csv', filters], result => {
-      // CSV export is also used to build a lightweight in-page preview.
-      const text = decodeBase64(result.base64);
-      const rows = text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean).map(parseCsvLine);
-      const target = document.getElementById('reportTable');
-      if (!rows.length) { target.innerHTML = '<div class="empty">No report data.</div>'; return; }
-      target.innerHTML = '<table><thead><tr>'+rows[0].map(c=>'<th>'+escapeHtml(c)+'</th>').join('')+'</tr></thead><tbody>'+
-        rows.slice(1).map(row=>'<tr>'+row.map(c=>'<td>'+escapeHtml(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-    });
-  }
-
-  function downloadExport(type) {
-    const filters = {from:document.getElementById('reportFrom').value,to:document.getElementById('reportTo').value};
-    toast('Preparing ' + type.toUpperCase() + ' export…');
-    callServer('exportReport', [type, filters], file => {
-      const bytes = atob(file.base64);
-      const arr = new Uint8Array(bytes.length);
-      for (let i=0;i<bytes.length;i++) arr[i]=bytes.charCodeAt(i);
-      const blob = new Blob([arr], {type:file.mimeType});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href=url; a.download=file.filename; a.click();
-      URL.revokeObjectURL(url);
-      toast('Export downloaded.');
-    });
-  }
-
-  function loadHistory() {
-    callServer('getHistory', [200], rows => {
-      const target = document.getElementById('historyTable');
-      if (!rows.length) { target.innerHTML = '<div class="empty">No activity recorded yet.</div>'; return; }
-      target.innerHTML = '<table><thead><tr><th>Action</th><th>Date</th><th>Product</th><th>Previous Qty</th><th>New Qty</th><th>Changed By</th><th>Changed At</th></tr></thead><tbody>' +
-        rows.map(r=>`<tr><td><span class="tag">${escapeHtml(r.action)}</span></td><td>${escapeHtml(r.date||'—')}</td><td>${escapeHtml(r.product||'—')}</td><td>${escapeHtml(r.oldQuantity===''?'—':r.oldQuantity)}</td><td>${escapeHtml(r.newQuantity===''?'—':r.newQuantity)}</td><td>${escapeHtml(r.user||'—')}</td><td>${escapeHtml(r.changedAt||'—')}</td></tr>`).join('') +
-        '</tbody></table>';
-    });
-  }
-
-  function parseCsvLine(line) {
-    const out=[]; let cur='', quoted=false;
-    for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&quoted){cur+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===','&&!quoted){out.push(cur);cur='';}else cur+=c;}
-    out.push(cur);return out;
-  }
-  function decodeBase64(b64) { return decodeURIComponent(escape(atob(b64))); }
-  function formatNumber(n) { return Number(n||0).toLocaleString('en-US'); }
-  function escapeHtml(s) { return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function escapeAttr(s) { return String(s).replace(/[^a-zA-Z0-9_-]/g,''); }
-
-  init();
-</script>
-</body>
-</html>
+const PAGES=['Dashboard','Products','Stock In','Outbound','Return','Others','Damage','Stock Adjustment','Main Stock','Reports','Entry History','Activity Log','Settings'];let page='Dashboard',products=[],settings={},cache={};const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function call(action,p={}){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||e)) ).api(action,p));}
+function toast(msg,type='success'){const el=$('toast');el.innerHTML=`<div class="notice ${type}">${esc(msg)}</div>`;setTimeout(()=>el.innerHTML='',4500)}function busy(msg='Loading…'){$('app').innerHTML=`<div class="empty">${esc(msg)}</div>`}
+function nav(){ $('nav').innerHTML=PAGES.map(x=>`<button class="${x===page?'active':''}" onclick="go('${x}')">${x}</button>`).join('');}
+function go(p){page=p;nav();$('pageTitle').textContent=p;$('subtitle').textContent=p==='Dashboard'?'Inventory overview':'Manage '+p.toLowerCase();loadPage();}
+async function start(){try{const x=await call('init');products=x.products;settings={appName:x.appName,timezone:x.timezone,currency:x.currency};$('brand').textContent=x.appName.toUpperCase();nav();renderDashboard(x.dashboard);}catch(e){$('app').innerHTML=`<div class="notice error">${esc(e.message)}<br>Run setupInventorySystem() from Apps Script, then reload.</div>`;}}
+async function loadPage(){try{busy();if(page==='Dashboard')return renderDashboard(await call('dashboard',{range:'today'}));if(page==='Products')return renderProducts(await call('products',{status:'All'}));if(['Stock In','Outbound','Return','Others','Damage','Stock Adjustment'].includes(page))return renderEntry();if(page==='Main Stock')return renderStock(await call('stock',{}));if(page==='Entry History')return renderHistory(await call('transactions',{}));if(page==='Reports')return renderReports();if(page==='Activity Log')return renderActivity(await call('activity',{}));if(page==='Settings')return renderSettings(await call('settings'));}catch(e){$('app').innerHTML=`<div class="notice error">${esc(e.message)}</div>`;}}
+function cards(items){return `<div class="cards">${items.map(([k,v])=>`<div class="card"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('')}</div>`}
+function renderDashboard(d){const t=d.today||{};$('app').innerHTML=cards([['Active Products',d.active],['Current Stock',d.totalStock],['Stock In',t.STOCK_IN||0],['Outbound',t.OUTBOUND||0],['Returns',t.RETURN||0],['Others',t.OTHERS||0],['Damage',t.DAMAGE||0],['Adjustments',t.ADJUSTMENT||0],['Low Stock',d.low],['Negative Stock',d.negative]])+`<div class="panel"><div class="toolbar"><h3 style="margin:auto auto auto 0">Dashboard period</h3><select id="dashRange" onchange="changeDash()"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="month">This Month</option><option value="prevmonth">Previous Month</option></select></div><div class="muted">${esc(d.start)} to ${esc(d.end)} · Current stock always reflects the latest ledger balance.</div></div><div class="panel"><h3>Stock In vs Outbound</h3>${(d.daily||[]).map(x=>`<div class="chartrow"><span style="width:95px">${esc(x.date)}</span><span style="width:45px">In ${x.stockIn}</span><div class="bar" style="width:${Math.max(3,x.stockIn*3)}px"></div><span>Out ${x.outbound}</span><div class="bar" style="width:${Math.max(3,x.outbound*3)}px;background:#e49b4a"></div></div>`).join('')||'<div class="empty">No transactions in this period.</div>'}</div><div class="panel"><h3>Product-wise Current Stock</h3>${(d.top||[]).map(x=>`<div class="chartrow"><span style="width:180px;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</span><div class="bar" style="width:${Math.max(3,Math.abs(x.current)*3)}px;background:${x.current<0?'#d64545':'#5a7bea'}"></div><b>${x.current}</b></div>`).join('')||'<div class="empty">No products yet.</div>'}</div>`;}
+async function changeDash(){const d=await call('dashboard',{range:$('dashRange').value});renderDashboard(d);}
+function renderProducts(rows){products=rows;$('app').innerHTML=`<div class="panel"><div class="toolbar"><input id="pSearch" placeholder="Search product name or ID" oninput="filterProducts()"><select id="pStatus" onchange="filterProducts()"><option>All</option><option>Active</option><option>Inactive</option></select><button onclick="productModal()">+ Add Product</button></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th>SKU</th><th>Category</th><th>Unit</th><th>Threshold</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productRows">${productRows(rows)}</tbody></table></div></div>`;}
+function productRows(rows){return rows.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${esc(p.category)}</td><td>${esc(p.unit)}</td><td>${p.threshold}</td><td><span class="pill ${p.statusProduct==='Active'?'green':''}">${esc(p.statusProduct)}</span></td><td><button class="secondary" onclick='productModal(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Edit</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No products found.</td></tr>';}
+async function filterProducts(){const rows=await call('products',{status:$('pStatus').value,search:$('pSearch').value});$('productRows').innerHTML=productRows(rows);}
+function productModal(p={}){$('modal').innerHTML=`<div class="modal"><div class="modalbox"><h3>${p.id?'Edit':'Add'} Product</h3><div class="grid2"><div class="field"><label>Product Name *</label><input id="fName" value="${esc(p.name||'')}"></div><div class="field"><label>SKU</label><input id="fSku" value="${esc(p.sku||'')}"></div><div class="field"><label>Category</label><input id="fCat" value="${esc(p.category||'')}"></div><div class="field"><label>Unit *</label><input id="fUnit" value="${esc(p.unit||'pcs')}"></div><div class="field"><label>Low Stock Threshold</label><input id="fThreshold" type="number" min="0" value="${p.threshold??5}"></div><div class="field"><label>Status</label><select id="fStatus"><option ${p.statusProduct!=='Inactive'?'selected':''}>Active</option><option ${p.statusProduct==='Inactive'?'selected':''}>Inactive</option></select></div></div><div class="actions"><button onclick="saveProduct('${p.id||''}')">Save Product</button><button class="secondary" onclick="closeModal()">Cancel</button></div></div></div>`;}
+async function saveProduct(id){try{const r=await call('saveProduct',{id,name:$('fName').value,sku:$('fSku').value,category:$('fCat').value,unit:$('fUnit').value,threshold:$('fThreshold').value,status:$('fStatus').value});closeModal();toast('Product saved. '+r.warnings.join(' '));loadPage();}catch(e){toast(e.message,'error')}}function closeModal(){$('modal').innerHTML='';}
+const TYPES={'Stock In':'STOCK_IN','Outbound':'OUTBOUND','Return':'RETURN','Others':'OTHERS','Damage':'DAMAGE','Stock Adjustment':'ADJUSTMENT'};
+function renderEntry(){const type=TYPES[page];$('app').innerHTML=`<div class="panel"><div class="grid2"><div class="field"><label>Transaction Date *</label><input type="date" id="entryDate" value="${new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'})}"></div><div class="field"><label>Reference / Order ID</label><input id="entryRef" placeholder="Optional"></div></div><div class="toolbar"><h3 style="margin:auto auto auto 0">Product rows</h3><button class="secondary" onclick="addEntryRow()">+ Add Row</button></div><div id="entryRows"></div><div class="toolbar"><b id="entryTotal">Total quantity: 0</b><span class="muted">Negative stock is allowed; warnings appear after saving.</span></div><div class="actions"><button onclick="submitEntry('${type}')">Save ${page}</button></div></div>`;addEntryRow();}
+function addEntryRow(){const box=$('entryRows'),idx=box.children.length;const opts=products.filter(p=>p.statusProduct==='Active').map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.id)})</option>`).join('');box.insertAdjacentHTML('beforeend',`<div class="rowline" data-row><select class="prod wide"><option value="">Select product</option>${opts}</select><input class="qty" type="number" min="0.001" step="any" placeholder="Qty" oninput="sumEntry()">${page==='Stock Adjustment'?'<select class="direction"><option>Increase</option><option>Decrease</option></select>':''}${['Others','Damage','Stock Adjustment'].includes(page)?`<input class="reason" placeholder="${page==='Others'?'Purpose':page==='Damage'?'Damage reason':'Reason'}">`:''}<input class="remarks wide" placeholder="Remarks"><button class="danger" onclick="this.parentElement.remove();sumEntry()">×</button></div>`);}
+function sumEntry(){$('entryTotal').textContent='Total quantity: '+[...document.querySelectorAll('.qty')].reduce((s,x)=>s+(Number(x.value)||0),0);}
+async function submitEntry(type){try{const rows=[...document.querySelectorAll('[data-row]')].map(x=>({productId:x.querySelector('.prod').value,quantity:x.querySelector('.qty').value,direction:x.querySelector('.direction')?.value,reason:x.querySelector('.reason')?.value,remarks:x.querySelector('.remarks').value}));const r=await call('saveTransactions',{type,date:$('entryDate').value,reference:$('entryRef').value,rows});toast(`${r.count} ledger entries saved. Total quantity ${r.total}.`);if(r.warnings.length)toast('Negative stock warning: '+r.warnings.join(', '),'error');renderEntry();}catch(e){toast(e.message,'error')}}
+function renderStock(d){$('app').innerHTML=`<div class="cards">${cards([['Total Inventory Quantity',d.total],['Low Stock Products',d.low],['Negative Stock Products',d.negative]])}</div><div class="panel"><div class="toolbar"><input id="sSearch" placeholder="Search product name or ID" oninput="filterStock()"><select id="sFilter" onchange="filterStock()"><option value="">All products</option><option value="low">Low stock</option><option value="negative">Negative stock</option><option value="zero">Zero stock</option></select><select id="sSort" onchange="filterStock()"><option value="name">Name A-Z</option><option value="high">Highest stock</option><option value="low">Lowest stock</option></select><input id="sDate" type="date" value="${new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'})}" onchange="filterStock()"></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Opening</th><th>In</th><th>Outbound</th><th>Return</th><th>Others</th><th>Damage</th><th>Adjustments</th><th>Current</th><th>Status</th></tr></thead><tbody id="stockRows">${stockRows(d.rows)}</tbody></table></div></div>`;}
+function stockRows(rows){return rows.map(r=>`<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.id)}</small></td><td>0</td><td>${r.stockIn}</td><td>${r.outbound}</td><td>${r.returns}</td><td>${r.others}</td><td>${r.damage}</td><td>${r.adjustments}</td><td><b style="color:${r.current<0?'#d64545':'inherit'}">${r.current}</b></td><td><span class="pill ${r.current<0?'red':r.status==='Low Stock'?'yellow':'green'}">${esc(r.status)}</span></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No products.</td></tr>';}
+async function filterStock(){const d=await call('stock',{search:$('sSearch').value,filter:$('sFilter').value,sort:$('sSort').value,asOf:$('sDate').value});$('stockRows').innerHTML=stockRows(d.rows);}
+async function renderHistory(rows){products=await call('products',{status:'All'});$('app').innerHTML=`<div class="panel"><div class="toolbar"><input id="hSearch" placeholder="Search ID, product, reference" oninput="filterHistory()"><select id="hType" onchange="filterHistory()"><option value="All">All types</option>${Object.keys(TYPES).map(k=>`<option value="${TYPES[k]}">${k}</option>`).join('')}</select><input id="hStart" type="date" onchange="filterHistory()"><input id="hEnd" type="date" onchange="filterHistory()"></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Transaction ID</th><th>Type</th><th>Product</th><th>Qty</th><th>Reference</th><th>Remarks</th><th>Actions</th></tr></thead><tbody id="historyRows">${historyRows(rows)}</tbody></table></div></div>`;}
+function historyRows(rows){return rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.id)}</td><td>${esc(r.type)}</td><td>${esc(r.productName)}</td><td>${r.quantity}</td><td>${esc(r.reference)}</td><td>${esc(r.remarks)}</td><td><div class="actions"><button class="secondary" onclick='editTxn(${JSON.stringify(r).replace(/'/g,"&#39;")})'>Edit</button><button class="danger" onclick="deleteTxn('${r.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No transactions found.</td></tr>';}
+async function filterHistory(){const rows=await call('transactions',{search:$('hSearch').value,type:$('hType').value,start:$('hStart').value,end:$('hEnd').value});$('historyRows').innerHTML=historyRows(rows);}
+function editTxn(r){const opts=products.map(p=>`<option value="${esc(p.id)}" ${p.id===r.productId?'selected':''}>${esc(p.name)}</option>`).join('');$('modal').innerHTML=`<div class="modal"><div class="modalbox"><h3>Edit Transaction</h3><div class="field"><label>Date</label><input id="eDate" type="date" value="${esc(r.date)}"></div><div class="field"><label>Type</label><select id="eType">${Object.values(TYPES).map(t=>`<option ${r.type===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>Product</label><select id="eProduct">${opts}</select></div><div class="field"><label>Quantity</label><input id="eQty" type="number" min="0.001" step="any" value="${r.quantity}"></div><div class="field"><label>Reason / Category</label><input id="eReason" value="${esc(r.reason)}"></div><div class="field"><label>Direction (for Adjustment)</label><select id="eDirection"><option ${r.signed>=0?'selected':''}>Increase</option><option ${r.signed<0?'selected':''}>Decrease</option></select></div><div class="field"><label>Reference</label><input id="eRef" value="${esc(r.reference)}"></div><div class="field"><label>Remarks</label><textarea id="eRemarks">${esc(r.remarks)}</textarea></div><div class="actions"><button onclick="saveTxn('${r.id}')">Update</button><button class="secondary" onclick="closeModal()">Cancel</button></div></div></div>`;}
+async function saveTxn(id){try{await call('updateTransaction',{id,date:$('eDate').value,type:$('eType').value,productId:$('eProduct').value,quantity:$('eQty').value,reason:$('eReason').value,direction:$('eDirection').value,reference:$('eRef').value,remarks:$('eRemarks').value});closeModal();toast('Transaction updated; stock recalculated.');loadPage();}catch(e){toast(e.message,'error')}}
+async function deleteTxn(id){if(!confirm('Delete this transaction? Stock and reports will be recalculated.'))return;try{await call('deleteTransaction',{id});toast('Transaction deleted.');loadPage();}catch(e){toast(e.message,'error')}}
+function renderReports(){$('app').innerHTML=`<div class="panel"><h3>Reports</h3><div class="grid2"><div class="field"><label>Report</label><select id="rType"><option value="summary">Stock Summary</option><option value="stockin">Stock In</option><option value="outbound">Outbound</option><option value="return">Return</option><option value="others">Others</option><option value="damage">Damage</option><option value="adjustment">Stock Adjustment</option><option value="movement">Stock Movement</option><option value="ledger">Product-wise Ledger</option><option value="negative">Negative Stock</option><option value="low">Low Stock</option></select></div><div class="field"><label>Product</label><select id="rProduct"><option value="">All products</option>${products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>Start Date</label><input type="date" id="rStart"></div><div class="field"><label>End Date / As of Date</label><input type="date" id="rEnd" value="${new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'})}"></div></div><div class="toolbar"><input id="rSearch" placeholder="Search report"><button onclick="runReport()">Generate Report</button><button class="secondary" onclick="exportReport('xlsx')">Export Excel</button><button class="secondary" onclick="exportReport('pdf')">Export PDF</button><button class="secondary" onclick="window.print()">Print</button></div><div id="reportResult" class="muted">Choose filters and generate a report.</div></div>`;}
+async function runReport(){try{const p=reportParams(),r=await call('report',p);const rows=r.rows||[];cache.report={...p,rows};$('reportResult').innerHTML=`<p>${rows.length} records · ${esc(p.start||'')} to ${esc(p.end||'')}</p><div class="tablewrap"><table><thead><tr>${(rows.length?Object.keys(rows[0]):['Result']).map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr>${Object.keys(x).map(k=>`<td>${esc(x[k])}</td>`).join('')}</tr>`).join('')||'<tr><td class="empty">No records.</td></tr>'}</tbody></table></div>`;}catch(e){toast(e.message,'error')}}function reportParams(){return {type:$('rType').value,productId:$('rProduct').value,start:$('rStart').value,end:$('rEnd').value,asOf:$('rEnd').value,search:$('rSearch').value};}
+async function exportReport(format){try{const p=reportParams();p.format=format;const r=await call('export',p);window.open(r.downloadUrl,'_blank');toast('Export created: '+r.name);}catch(e){toast(e.message,'error')}}
+function renderActivity(rows){$('app').innerHTML=`<div class="panel"><h3>Activity Log</h3><div class="tablewrap"><table><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Module</th><th>Transaction</th><th>Product</th><th>Description</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.Timestamp)}</td><td>${esc(r['User Email'])}</td><td>${esc(r.Action)}</td><td>${esc(r.Module)}</td><td>${esc(r['Transaction ID'])}</td><td>${esc(r['Product ID'])}</td><td>${esc(r.Description)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No activity.</td></tr>'}</tbody></table></div></div>`;}
+function renderSettings(s){$('app').innerHTML=`<div class="panel"><h3>Application Settings</h3><div class="grid2"><div class="field"><label>Application Name</label><input id="setName" value="${esc(s['Application Name']||'Inventory Management')}"></div><div class="field"><label>Timezone</label><input id="setTz" value="${esc(s.Timezone||'Asia/Dhaka')}"></div><div class="field"><label>Default Currency</label><input id="setCurrency" value="${esc(s['Default Currency']||'BDT')}"></div><div class="field"><label>Default Low Stock Threshold</label><input id="setLow" type="number" min="0" value="${esc(s['Low Stock Default']||5)}"></div></div><div class="actions"><button onclick="saveSettings()">Save Settings</button><button class="secondary" onclick="makeBackup()">Create Database Backup</button></div><p class="muted">System Version: ${esc(s['System Version']||'1.0.0')} · Opening stock for all products is fixed at zero.</p></div>`;}
+async function saveSettings(){try{await call('saveSettings',{values:{'Application Name':$('setName').value,Timezone:$('setTz').value,'Default Currency':$('setCurrency').value,'Low Stock Default':$('setLow').value}});toast('Settings saved.');$('brand').textContent=$('setName').value.toUpperCase();}catch(e){toast(e.message,'error')}}async function makeBackup(){try{const r=await call('backup');toast('Backup created.');window.open(r.url,'_blank');}catch(e){toast(e.message,'error')}}
+start();
+</script></body></html>
