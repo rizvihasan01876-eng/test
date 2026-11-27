@@ -1,42 +1,684 @@
-<!DOCTYPE html><html><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-:root{--navy:#17243a;--blue:#3867e8;--bg:#f4f6fa;--line:#e6eaf0;--text:#202b3c;--muted:#778397;--red:#d64545;--green:#16865b}*{box-sizing:border-box}body{margin:0;font:14px Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:600}button.secondary{background:#e9eefb;color:#2d50b5}button.danger{background:#fff0f0;color:#b52d2d}button:disabled{opacity:.5;cursor:not-allowed}.layout{display:flex;min-height:100vh}.sidebar{width:235px;background:var(--navy);color:#fff;padding:22px 14px;flex-shrink:0}.brand{font-size:18px;font-weight:800;padding:4px 10px 22px}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#c8d1df;text-align:left;font-weight:500;padding:11px 12px}.nav button.active,.nav button:hover{background:#2a3b57;color:#fff}.main{flex:1;min-width:0;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}.top h1{margin:0;font-size:24px}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:16px 0}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.card small{color:var(--muted)}.card strong{display:block;font-size:25px;margin-top:9px}.panel{margin-bottom:16px}.panel h3{margin:0 0 14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select,.field input,.field select,.field textarea{border:1px solid #dce2eb;border-radius:8px;padding:10px;background:#fff;min-width:0}.toolbar input{flex:1;min-width:160px}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:12px;font-weight:700;color:#5d6879}.field input,.field select,.field textarea{width:100%}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:#667286;background:#f8f9fc;font-weight:700}.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;background:#edf1f7}.pill.red{background:#ffeded;color:#bd3333}.pill.green{background:#e8f7ef;color:#16784f}.pill.yellow{background:#fff6dc;color:#966d00}.rowline{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr auto;gap:8px;align-items:center;margin-bottom:8px}.rowline input,.rowline select{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px}.hidden{display:none!important}.notice{padding:11px 14px;border-radius:8px;background:#edf3ff;color:#3155a5;margin:10px 0}.notice.error{background:#fff0f0;color:#b52d2d}.notice.success{background:#eaf8f0;color:#18794e}.actions{display:flex;gap:7px}.empty{text-align:center;color:var(--muted);padding:30px}.chartrow{display:flex;align-items:center;gap:10px;margin:9px 0}.bar{height:9px;background:#5a7bea;border-radius:8px;min-width:2px}.modal{position:fixed;inset:0;background:#10182888;display:grid;place-items:center;padding:16px;z-index:5}.modalbox{background:#fff;border-radius:14px;padding:20px;width:min(600px,100%);max-height:90vh;overflow:auto}.mobilehead{display:none}
-@media(max-width:850px){.sidebar{width:190px}.main{padding:16px}}@media(max-width:650px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:5px 8px 10px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px}.main{padding:13px}.top h1{font-size:20px}.grid2{grid-template-columns:1fr}.rowline{grid-template-columns:1fr 1fr}.rowline .wide{grid-column:1/-1}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head><body><div class="layout"><aside class="sidebar"><div class="brand" id="brand">INVENTORY</div><nav class="nav" id="nav"></nav></aside><main class="main"><header class="top"><div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="subtitle">Inventory overview</div></div><button class="secondary" onclick="loadPage()">↻ Refresh</button></header><div id="app"><div class="empty">Loading application…</div></div></main></div><div id="modal"></div><div id="toast"></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a2b">
+  <title>Inventory & Stock Management</title>
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    :root {
+      --navy:#111a2b; --navy-2:#1b2940; --ink:#172033; --muted:#697586;
+      --line:#e5e9f0; --bg:#f4f6fa; --white:#fff; --blue:#4268d5;
+      --blue-soft:#edf2ff; --green:#16865b; --green-soft:#e9f7ef;
+      --red:#c0392b; --red-soft:#fff0ee; --amber:#a86c12; --amber-soft:#fff6e5;
+      --shadow:0 3px 14px rgba(20,35,60,.045); --radius:13px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Inter,Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{display:flex;min-height:100vh}
+    .sidebar{width:250px;flex:0 0 250px;background:var(--navy);color:#fff;padding:22px 15px;display:flex;flex-direction:column;min-height:100vh}
+    .brand{padding:5px 11px 23px;font-size:17px;font-weight:800;letter-spacing:.35px;line-height:1.35}
+    .brand small{display:block;color:#9ba9bf;font-size:10px;letter-spacing:1.15px;font-weight:600;margin-top:7px}
+    .nav-label{padding:12px 12px 6px;color:#77869e;font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+    .nav{display:flex;flex-direction:column;gap:3px}
+    .nav button{display:flex;align-items:center;gap:11px;width:100%;border:0;border-radius:9px;background:transparent;color:#cbd5e1;text-align:left;padding:11px 12px;font-size:13px;transition:.15s}
+    .nav button:hover{background:#202e45;color:#fff}
+    .nav button.active{background:#2b3c59;color:#fff;box-shadow:inset 3px 0 #80d2ad}
+    .nav .ico{width:19px;text-align:center;font-size:15px}
+    .sidebar-foot{margin-top:auto;padding:18px 12px 4px;color:#8290a5;font-size:11px;line-height:1.7}
+    .main{flex:1;min-width:0;padding:25px 29px 40px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:23px}
+    .top h1{font-size:24px;line-height:1.2;margin:0;font-weight:800}
+    .sub{font-size:13px;color:var(--muted);margin-top:6px}
+    .top-right{display:flex;align-items:center;gap:10px}
+    .connection{background:#fff;border:1px solid var(--line);border-radius:30px;padding:9px 13px;color:#526078;font-size:11px}
+    .connection:before{content:"";display:inline-block;width:7px;height:7px;background:#21a36b;border-radius:50%;margin-right:7px}
+    .mobile-menu{display:none;background:#26344d;color:#fff;border:1px solid #43516a;border-radius:8px;padding:9px 11px}
+    .page{display:none}.page.active{display:block}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}
+    .card,.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card{padding:16px 17px;min-width:0}
+    .metric-label{font-size:11px;color:var(--muted);font-weight:650}
+    .metric{font-size:27px;font-weight:800;margin-top:9px;letter-spacing:-.6px;overflow-wrap:anywhere}
+    .metric-note{font-size:10px;color:#929baa;margin-top:5px}
+    .metric.red{color:var(--red)}.metric.green{color:var(--green)}.metric.amber{color:var(--amber)}
+    .panel{padding:18px;margin-bottom:16px}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+    .panel-head h3,.panel h3{font-size:14px;margin:0;font-weight:800}
+    .panel-sub{font-size:11px;color:var(--muted);margin-top:5px}
+    .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:15px}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;min-width:0}
+    label{font-size:11px;color:#526078;font-weight:750}
+    input,select,textarea{width:100%;min-width:0;border:1px solid #d8dee8;border-radius:8px;padding:10px 11px;background:#fff;color:var(--ink);font-size:12px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:#718acb;box-shadow:0 0 0 3px rgba(66,104,213,.10)}
+    input::placeholder,textarea::placeholder{color:#a3acba}
+    textarea{resize:vertical}
+    .row{display:flex;gap:11px;align-items:end}.row>*{flex:1;min-width:0}
+    .toolbar{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+    .toolbar .field{min-width:145px;margin:0}
+    .toolbar input,.toolbar select{min-width:140px}
+    .btn{border:0;border-radius:8px;padding:10px 14px;font-size:11px;font-weight:750;background:var(--navy-2);color:#fff;white-space:nowrap}
+    .btn:hover{filter:brightness(1.08)}
+    .btn.secondary{background:#edf1f7;color:#263650;border:1px solid #e1e6ef}
+    .btn.green{background:var(--green)}.btn.red{background:var(--red-soft);color:var(--red)}
+    .btn.blue{background:var(--blue)}.btn.amber{background:var(--amber-soft);color:var(--amber)}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn.small{padding:7px 9px;font-size:10px}
+    .table-wrap{width:100%;overflow:auto;border:1px solid #edf0f4;border-radius:9px}
+    table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+    th,td{padding:11px 10px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:middle}
+    th{background:#f7f9fc;color:#59667d;font-size:10px;font-weight:800;position:sticky;top:0;z-index:1}
+    tbody tr:hover{background:#fafbfd}tbody tr:last-child td{border-bottom:0}
+    .tag,.pill{display:inline-flex;align-items:center;border-radius:30px;padding:4px 8px;font-size:9px;font-weight:800;background:#eef2f7;color:#58667d}
+    .pill.green,.tag.green{background:var(--green-soft);color:var(--green)}
+    .pill.red,.tag.red{background:var(--red-soft);color:var(--red)}
+    .pill.yellow,.tag.yellow{background:var(--amber-soft);color:var(--amber)}
+    .pill.blue,.tag.blue{background:var(--blue-soft);color:var(--blue)}
+    .muted{color:var(--muted)}.small{font-size:10px;color:var(--muted)}
+    .empty{padding:30px 12px;text-align:center;color:#929baa;font-size:12px}
+    .notice{padding:11px 13px;border-radius:8px;font-size:11px;margin:0 0 12px;line-height:1.55}
+    .notice.info{background:#eef4ff;color:#35569b;border:1px solid #dbe6ff}
+    .notice.warn{background:var(--amber-soft);color:#8a5b13;border:1px solid #f3e2bd}
+    .notice.error{background:var(--red-soft);color:var(--red);border:1px solid #f5d4cf}
+    .notice.success{background:var(--green-soft);color:#146a49;border:1px solid #d1efde}
+    .entry-line{display:grid;grid-template-columns:minmax(180px,2fr) minmax(95px,.8fr) minmax(130px,1.2fr) minmax(130px,1.3fr) 34px;gap:8px;margin-bottom:8px;align-items:center}
+    .entry-line input,.entry-line select{padding:9px;font-size:11px}
+    .entry-line .remove{height:35px;border:0;border-radius:8px;background:var(--red-soft);color:var(--red);font-size:17px}
+    .entry-summary{display:flex;justify-content:space-between;align-items:center;padding:12px 0;margin-top:6px;border-top:1px solid var(--line);font-size:12px}
+    .chart{height:265px;min-width:0}.chart.small-chart{height:225px}
+    .chart-fallback{padding:12px 0}.chart-row{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:10px}
+    .chart-label{width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+    .bar-track{height:9px;background:#eef1f6;border-radius:8px;flex:1;overflow:hidden}
+    .bar-fill{height:100%;border-radius:8px;background:#5275d6}
+    .bar-fill.green{background:#259b6d}.bar-fill.orange{background:#e1a044}
+    .chart-value{min-width:35px;text-align:right;font-weight:750}
+    .pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px 0;font-size:10px;color:var(--muted)}
+    .pagination .actions{display:flex;gap:6px}
+    .actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(11,20,35,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+    .modal{background:#fff;width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:14px;padding:22px;box-shadow:0 18px 60px #0003}
+    .modal h3{margin:0 0 18px;font-size:17px}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
+    .modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+    #toast{position:fixed;right:22px;bottom:20px;z-index:80;max-width:380px}
+    .toast-msg{padding:13px 16px;background:#172033;color:#fff;border-radius:9px;box-shadow:0 8px 30px #17203333;font-size:12px;margin-top:8px}
+    .toast-msg.error{background:#a93226}.toast-msg.success{background:#176c4c}
+    .loading-mask{position:fixed;inset:0;background:#f4f6fa99;display:none;align-items:center;justify-content:center;z-index:40}
+    .loading-mask.show{display:flex}.loader{background:#fff;padding:15px 20px;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);font-size:12px}
+    .summary-strip{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:12px 0}
+    .summary-strip b{color:var(--ink)}
+    .hidden{display:none!important}
+    @media(max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.main{padding:22px}.sidebar{width:225px;flex-basis:225px}}
+    @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+    @media(max-width:650px){
+      .app{display:block}.sidebar{width:100%;min-height:auto;padding:10px 12px;position:relative;z-index:10}
+      .brand{padding:5px 8px;font-size:15px}.brand small{font-size:9px;margin-top:3px}
+      .sidebar-head{display:flex;align-items:center;justify-content:space-between}
+      .mobile-menu{display:block}.nav{display:none;max-height:65vh;overflow:auto;padding-top:8px}
+      .sidebar.open .nav{display:flex}.nav button{padding:10px 11px}
+      .nav-label{padding-top:9px}.sidebar-foot{display:none}
+      .main{padding:17px 12px 30px}.top{margin-bottom:17px;align-items:flex-start}
+      .top h1{font-size:20px}.sub{font-size:11px}.connection{display:none}
+      .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .card{padding:12px}.metric{font-size:22px}.metric-label{font-size:10px}
+      .panel{padding:13px;margin-bottom:12px}.panel-head{align-items:flex-start}
+      .row{display:block}.row .field{margin-bottom:10px}.grid3{grid-template-columns:1fr}
+      .toolbar{align-items:stretch}.toolbar .field{min-width:calc(50% - 5px);flex:1}
+      .toolbar input,.toolbar select{min-width:0}.toolbar .btn{flex:1}
+      .entry-line{grid-template-columns:minmax(0,1fr) 82px 30px;gap:6px}
+      .entry-line .reason,.entry-line .remarks{grid-column:span 1}
+      .entry-line .remove{grid-column:3;grid-row:1}
+      .entry-line select.product{grid-column:span 2}
+      .modal-grid{grid-template-columns:1fr}
+      .modal{padding:17px}.chart{height:230px}
+      .entry-summary{align-items:flex-start;gap:8px;flex-direction:column}
+    }
+    @media print{
+      .sidebar,.top-right,.toolbar,.btn,.pagination,#toast{display:none!important}
+      .main{padding:0}.panel,.card{box-shadow:none;break-inside:avoid}
+      body{background:#fff}.page{display:none!important}.page.active{display:block!important}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="brand" id="brand">INVENTORY & STOCK<small>MANAGEMENT WORKSPACE</small></div>
+      <button class="mobile-menu" id="menuToggle" type="button">☰ Menu</button>
+    </div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" id="navMain"></nav>
+    <div class="nav-label">Operations</div>
+    <nav class="nav" id="navOps"></nav>
+    <div class="nav-label">System</div>
+    <nav class="nav" id="navSystem"></nav>
+    <div class="sidebar-foot">Inventory & Stock Management<br><span id="sideVersion">Version 2.0.0</span><br>Google Sheets Database</div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div><h1 id="pageTitle">Dashboard</h1><div class="sub" id="pageSub">Your inventory at a glance</div></div>
+      <div class="top-right"><div class="connection" id="connection">Google Sheets Connected</div><button class="btn secondary" onclick="refreshPage()">↻ Refresh</button></div>
+    </header>
+
+    <section class="page active" id="page-Dashboard"></section>
+    <section class="page" id="page-Products"></section>
+    <section class="page" id="page-Stock In"></section>
+    <section class="page" id="page-Outbound"></section>
+    <section class="page" id="page-Return"></section>
+    <section class="page" id="page-Others"></section>
+    <section class="page" id="page-Damage"></section>
+    <section class="page" id="page-Stock Adjustment"></section>
+    <section class="page" id="page-Main Stock"></section>
+    <section class="page" id="page-Reports"></section>
+    <section class="page" id="page-Entry History"></section>
+    <section class="page" id="page-Activity Log"></section>
+    <section class="page" id="page-Settings"></section>
+  </main>
+</div>
+<div id="modalRoot"></div><div id="toast"></div>
+<div class="loading-mask" id="loading"><div class="loader">Please wait…</div></div>
+
 <script>
-const PAGES=['Dashboard','Products','Stock In','Outbound','Return','Others','Damage','Stock Adjustment','Main Stock','Reports','Entry History','Activity Log','Settings'];let page='Dashboard',products=[],settings={},cache={};const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function call(action,p={}){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||e)) ).api(action,p));}
-function toast(msg,type='success'){const el=$('toast');el.innerHTML=`<div class="notice ${type}">${esc(msg)}</div>`;setTimeout(()=>el.innerHTML='',4500)}function busy(msg='Loading…'){$('app').innerHTML=`<div class="empty">${esc(msg)}</div>`}
-function nav(){ $('nav').innerHTML=PAGES.map(x=>`<button class="${x===page?'active':''}" onclick="go('${x}')">${x}</button>`).join('');}
-function go(p){page=p;nav();$('pageTitle').textContent=p;$('subtitle').textContent=p==='Dashboard'?'Inventory overview':'Manage '+p.toLowerCase();loadPage();}
-async function start(){try{const x=await call('init');products=x.products;settings={appName:x.appName,timezone:x.timezone,currency:x.currency};$('brand').textContent=x.appName.toUpperCase();nav();renderDashboard(x.dashboard);}catch(e){$('app').innerHTML=`<div class="notice error">${esc(e.message)}<br>Run setupInventorySystem() from Apps Script, then reload.</div>`;}}
-async function loadPage(){try{busy();if(page==='Dashboard')return renderDashboard(await call('dashboard',{range:'today'}));if(page==='Products')return renderProducts(await call('products',{status:'All'}));if(['Stock In','Outbound','Return','Others','Damage','Stock Adjustment'].includes(page))return renderEntry();if(page==='Main Stock')return renderStock(await call('stock',{}));if(page==='Entry History')return renderHistory(await call('transactions',{}));if(page==='Reports')return renderReports();if(page==='Activity Log')return renderActivity(await call('activity',{}));if(page==='Settings')return renderSettings(await call('settings'));}catch(e){$('app').innerHTML=`<div class="notice error">${esc(e.message)}</div>`;}}
-function cards(items){return `<div class="cards">${items.map(([k,v])=>`<div class="card"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('')}</div>`}
-function renderDashboard(d){const t=d.today||{};$('app').innerHTML=cards([['Active Products',d.active],['Current Stock',d.totalStock],['Stock In',t.STOCK_IN||0],['Outbound',t.OUTBOUND||0],['Returns',t.RETURN||0],['Others',t.OTHERS||0],['Damage',t.DAMAGE||0],['Adjustments',t.ADJUSTMENT||0],['Low Stock',d.low],['Negative Stock',d.negative]])+`<div class="panel"><div class="toolbar"><h3 style="margin:auto auto auto 0">Dashboard period</h3><select id="dashRange" onchange="changeDash()"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="month">This Month</option><option value="prevmonth">Previous Month</option></select></div><div class="muted">${esc(d.start)} to ${esc(d.end)} · Current stock always reflects the latest ledger balance.</div></div><div class="panel"><h3>Stock In vs Outbound</h3>${(d.daily||[]).map(x=>`<div class="chartrow"><span style="width:95px">${esc(x.date)}</span><span style="width:45px">In ${x.stockIn}</span><div class="bar" style="width:${Math.max(3,x.stockIn*3)}px"></div><span>Out ${x.outbound}</span><div class="bar" style="width:${Math.max(3,x.outbound*3)}px;background:#e49b4a"></div></div>`).join('')||'<div class="empty">No transactions in this period.</div>'}</div><div class="panel"><h3>Product-wise Current Stock</h3>${(d.top||[]).map(x=>`<div class="chartrow"><span style="width:180px;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</span><div class="bar" style="width:${Math.max(3,Math.abs(x.current)*3)}px;background:${x.current<0?'#d64545':'#5a7bea'}"></div><b>${x.current}</b></div>`).join('')||'<div class="empty">No products yet.</div>'}</div>`;}
-async function changeDash(){const d=await call('dashboard',{range:$('dashRange').value});renderDashboard(d);}
-function renderProducts(rows){products=rows;$('app').innerHTML=`<div class="panel"><div class="toolbar"><input id="pSearch" placeholder="Search product name or ID" oninput="filterProducts()"><select id="pStatus" onchange="filterProducts()"><option>All</option><option>Active</option><option>Inactive</option></select><button onclick="productModal()">+ Add Product</button></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th>SKU</th><th>Category</th><th>Unit</th><th>Threshold</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productRows">${productRows(rows)}</tbody></table></div></div>`;}
-function productRows(rows){return rows.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${esc(p.category)}</td><td>${esc(p.unit)}</td><td>${p.threshold}</td><td><span class="pill ${p.statusProduct==='Active'?'green':''}">${esc(p.statusProduct)}</span></td><td><button class="secondary" onclick='productModal(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Edit</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No products found.</td></tr>';}
-async function filterProducts(){const rows=await call('products',{status:$('pStatus').value,search:$('pSearch').value});$('productRows').innerHTML=productRows(rows);}
-function productModal(p={}){$('modal').innerHTML=`<div class="modal"><div class="modalbox"><h3>${p.id?'Edit':'Add'} Product</h3><div class="grid2"><div class="field"><label>Product Name *</label><input id="fName" value="${esc(p.name||'')}"></div><div class="field"><label>SKU</label><input id="fSku" value="${esc(p.sku||'')}"></div><div class="field"><label>Category</label><input id="fCat" value="${esc(p.category||'')}"></div><div class="field"><label>Unit *</label><input id="fUnit" value="${esc(p.unit||'pcs')}"></div><div class="field"><label>Low Stock Threshold</label><input id="fThreshold" type="number" min="0" value="${p.threshold??5}"></div><div class="field"><label>Status</label><select id="fStatus"><option ${p.statusProduct!=='Inactive'?'selected':''}>Active</option><option ${p.statusProduct==='Inactive'?'selected':''}>Inactive</option></select></div></div><div class="actions"><button onclick="saveProduct('${p.id||''}')">Save Product</button><button class="secondary" onclick="closeModal()">Cancel</button></div></div></div>`;}
-async function saveProduct(id){try{const r=await call('saveProduct',{id,name:$('fName').value,sku:$('fSku').value,category:$('fCat').value,unit:$('fUnit').value,threshold:$('fThreshold').value,status:$('fStatus').value});closeModal();toast('Product saved. '+r.warnings.join(' '));loadPage();}catch(e){toast(e.message,'error')}}function closeModal(){$('modal').innerHTML='';}
-const TYPES={'Stock In':'STOCK_IN','Outbound':'OUTBOUND','Return':'RETURN','Others':'OTHERS','Damage':'DAMAGE','Stock Adjustment':'ADJUSTMENT'};
-function renderEntry(){const type=TYPES[page];$('app').innerHTML=`<div class="panel"><div class="grid2"><div class="field"><label>Transaction Date *</label><input type="date" id="entryDate" value="${new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'})}"></div><div class="field"><label>Reference / Order ID</label><input id="entryRef" placeholder="Optional"></div></div><div class="toolbar"><h3 style="margin:auto auto auto 0">Product rows</h3><button class="secondary" onclick="addEntryRow()">+ Add Row</button></div><div id="entryRows"></div><div class="toolbar"><b id="entryTotal">Total quantity: 0</b><span class="muted">Negative stock is allowed; warnings appear after saving.</span></div><div class="actions"><button onclick="submitEntry('${type}')">Save ${page}</button></div></div>`;addEntryRow();}
-function addEntryRow(){const box=$('entryRows'),idx=box.children.length;const opts=products.filter(p=>p.statusProduct==='Active').map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.id)})</option>`).join('');box.insertAdjacentHTML('beforeend',`<div class="rowline" data-row><select class="prod wide"><option value="">Select product</option>${opts}</select><input class="qty" type="number" min="0.001" step="any" placeholder="Qty" oninput="sumEntry()">${page==='Stock Adjustment'?'<select class="direction"><option>Increase</option><option>Decrease</option></select>':''}${['Others','Damage','Stock Adjustment'].includes(page)?`<input class="reason" placeholder="${page==='Others'?'Purpose':page==='Damage'?'Damage reason':'Reason'}">`:''}<input class="remarks wide" placeholder="Remarks"><button class="danger" onclick="this.parentElement.remove();sumEntry()">×</button></div>`);}
-function sumEntry(){$('entryTotal').textContent='Total quantity: '+[...document.querySelectorAll('.qty')].reduce((s,x)=>s+(Number(x.value)||0),0);}
-async function submitEntry(type){try{const rows=[...document.querySelectorAll('[data-row]')].map(x=>({productId:x.querySelector('.prod').value,quantity:x.querySelector('.qty').value,direction:x.querySelector('.direction')?.value,reason:x.querySelector('.reason')?.value,remarks:x.querySelector('.remarks').value}));const r=await call('saveTransactions',{type,date:$('entryDate').value,reference:$('entryRef').value,rows});toast(`${r.count} ledger entries saved. Total quantity ${r.total}.`);if(r.warnings.length)toast('Negative stock warning: '+r.warnings.join(', '),'error');renderEntry();}catch(e){toast(e.message,'error')}}
-function renderStock(d){$('app').innerHTML=`<div class="cards">${cards([['Total Inventory Quantity',d.total],['Low Stock Products',d.low],['Negative Stock Products',d.negative]])}</div><div class="panel"><div class="toolbar"><input id="sSearch" placeholder="Search product name or ID" oninput="filterStock()"><select id="sFilter" onchange="filterStock()"><option value="">All products</option><option value="low">Low stock</option><option value="negative">Negative stock</option><option value="zero">Zero stock</option></select><select id="sSort" onchange="filterStock()"><option value="name">Name A-Z</option><option value="high">Highest stock</option><option value="low">Lowest stock</option></select><input id="sDate" type="date" value="${new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'})}" onchange="filterStock()"></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Opening</th><th>In</th><th>Outbound</th><th>Return</th><th>Others</th><th>Damage</th><th>Adjustments</th><th>Current</th><th>Status</th></tr></thead><tbody id="stockRows">${stockRows(d.rows)}</tbody></table></div></div>`;}
-function stockRows(rows){return rows.map(r=>`<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.id)}</small></td><td>0</td><td>${r.stockIn}</td><td>${r.outbound}</td><td>${r.returns}</td><td>${r.others}</td><td>${r.damage}</td><td>${r.adjustments}</td><td><b style="color:${r.current<0?'#d64545':'inherit'}">${r.current}</b></td><td><span class="pill ${r.current<0?'red':r.status==='Low Stock'?'yellow':'green'}">${esc(r.status)}</span></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No products.</td></tr>';}
-async function filterStock(){const d=await call('stock',{search:$('sSearch').value,filter:$('sFilter').value,sort:$('sSort').value,asOf:$('sDate').value});$('stockRows').innerHTML=stockRows(d.rows);}
-async function renderHistory(rows){products=await call('products',{status:'All'});$('app').innerHTML=`<div class="panel"><div class="toolbar"><input id="hSearch" placeholder="Search ID, product, reference" oninput="filterHistory()"><select id="hType" onchange="filterHistory()"><option value="All">All types</option>${Object.keys(TYPES).map(k=>`<option value="${TYPES[k]}">${k}</option>`).join('')}</select><input id="hStart" type="date" onchange="filterHistory()"><input id="hEnd" type="date" onchange="filterHistory()"></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Transaction ID</th><th>Type</th><th>Product</th><th>Qty</th><th>Reference</th><th>Remarks</th><th>Actions</th></tr></thead><tbody id="historyRows">${historyRows(rows)}</tbody></table></div></div>`;}
-function historyRows(rows){return rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.id)}</td><td>${esc(r.type)}</td><td>${esc(r.productName)}</td><td>${r.quantity}</td><td>${esc(r.reference)}</td><td>${esc(r.remarks)}</td><td><div class="actions"><button class="secondary" onclick='editTxn(${JSON.stringify(r).replace(/'/g,"&#39;")})'>Edit</button><button class="danger" onclick="deleteTxn('${r.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No transactions found.</td></tr>';}
-async function filterHistory(){const rows=await call('transactions',{search:$('hSearch').value,type:$('hType').value,start:$('hStart').value,end:$('hEnd').value});$('historyRows').innerHTML=historyRows(rows);}
-function editTxn(r){const opts=products.map(p=>`<option value="${esc(p.id)}" ${p.id===r.productId?'selected':''}>${esc(p.name)}</option>`).join('');$('modal').innerHTML=`<div class="modal"><div class="modalbox"><h3>Edit Transaction</h3><div class="field"><label>Date</label><input id="eDate" type="date" value="${esc(r.date)}"></div><div class="field"><label>Type</label><select id="eType">${Object.values(TYPES).map(t=>`<option ${r.type===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>Product</label><select id="eProduct">${opts}</select></div><div class="field"><label>Quantity</label><input id="eQty" type="number" min="0.001" step="any" value="${r.quantity}"></div><div class="field"><label>Reason / Category</label><input id="eReason" value="${esc(r.reason)}"></div><div class="field"><label>Direction (for Adjustment)</label><select id="eDirection"><option ${r.signed>=0?'selected':''}>Increase</option><option ${r.signed<0?'selected':''}>Decrease</option></select></div><div class="field"><label>Reference</label><input id="eRef" value="${esc(r.reference)}"></div><div class="field"><label>Remarks</label><textarea id="eRemarks">${esc(r.remarks)}</textarea></div><div class="actions"><button onclick="saveTxn('${r.id}')">Update</button><button class="secondary" onclick="closeModal()">Cancel</button></div></div></div>`;}
-async function saveTxn(id){try{await call('updateTransaction',{id,date:$('eDate').value,type:$('eType').value,productId:$('eProduct').value,quantity:$('eQty').value,reason:$('eReason').value,direction:$('eDirection').value,reference:$('eRef').value,remarks:$('eRemarks').value});closeModal();toast('Transaction updated; stock recalculated.');loadPage();}catch(e){toast(e.message,'error')}}
-async function deleteTxn(id){if(!confirm('Delete this transaction? Stock and reports will be recalculated.'))return;try{await call('deleteTransaction',{id});toast('Transaction deleted.');loadPage();}catch(e){toast(e.message,'error')}}
-function renderReports(){$('app').innerHTML=`<div class="panel"><h3>Reports</h3><div class="grid2"><div class="field"><label>Report</label><select id="rType"><option value="summary">Stock Summary</option><option value="stockin">Stock In</option><option value="outbound">Outbound</option><option value="return">Return</option><option value="others">Others</option><option value="damage">Damage</option><option value="adjustment">Stock Adjustment</option><option value="movement">Stock Movement</option><option value="ledger">Product-wise Ledger</option><option value="negative">Negative Stock</option><option value="low">Low Stock</option></select></div><div class="field"><label>Product</label><select id="rProduct"><option value="">All products</option>${products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>Start Date</label><input type="date" id="rStart"></div><div class="field"><label>End Date / As of Date</label><input type="date" id="rEnd" value="${new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'})}"></div></div><div class="toolbar"><input id="rSearch" placeholder="Search report"><button onclick="runReport()">Generate Report</button><button class="secondary" onclick="exportReport('xlsx')">Export Excel</button><button class="secondary" onclick="exportReport('pdf')">Export PDF</button><button class="secondary" onclick="window.print()">Print</button></div><div id="reportResult" class="muted">Choose filters and generate a report.</div></div>`;}
-async function runReport(){try{const p=reportParams(),r=await call('report',p);const rows=r.rows||[];cache.report={...p,rows};$('reportResult').innerHTML=`<p>${rows.length} records · ${esc(p.start||'')} to ${esc(p.end||'')}</p><div class="tablewrap"><table><thead><tr>${(rows.length?Object.keys(rows[0]):['Result']).map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr>${Object.keys(x).map(k=>`<td>${esc(x[k])}</td>`).join('')}</tr>`).join('')||'<tr><td class="empty">No records.</td></tr>'}</tbody></table></div>`;}catch(e){toast(e.message,'error')}}function reportParams(){return {type:$('rType').value,productId:$('rProduct').value,start:$('rStart').value,end:$('rEnd').value,asOf:$('rEnd').value,search:$('rSearch').value};}
-async function exportReport(format){try{const p=reportParams();p.format=format;const r=await call('export',p);window.open(r.downloadUrl,'_blank');toast('Export created: '+r.name);}catch(e){toast(e.message,'error')}}
-function renderActivity(rows){$('app').innerHTML=`<div class="panel"><h3>Activity Log</h3><div class="tablewrap"><table><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Module</th><th>Transaction</th><th>Product</th><th>Description</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.Timestamp)}</td><td>${esc(r['User Email'])}</td><td>${esc(r.Action)}</td><td>${esc(r.Module)}</td><td>${esc(r['Transaction ID'])}</td><td>${esc(r['Product ID'])}</td><td>${esc(r.Description)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No activity.</td></tr>'}</tbody></table></div></div>`;}
-function renderSettings(s){$('app').innerHTML=`<div class="panel"><h3>Application Settings</h3><div class="grid2"><div class="field"><label>Application Name</label><input id="setName" value="${esc(s['Application Name']||'Inventory Management')}"></div><div class="field"><label>Timezone</label><input id="setTz" value="${esc(s.Timezone||'Asia/Dhaka')}"></div><div class="field"><label>Default Currency</label><input id="setCurrency" value="${esc(s['Default Currency']||'BDT')}"></div><div class="field"><label>Default Low Stock Threshold</label><input id="setLow" type="number" min="0" value="${esc(s['Low Stock Default']||5)}"></div></div><div class="actions"><button onclick="saveSettings()">Save Settings</button><button class="secondary" onclick="makeBackup()">Create Database Backup</button></div><p class="muted">System Version: ${esc(s['System Version']||'1.0.0')} · Opening stock for all products is fixed at zero.</p></div>`;}
-async function saveSettings(){try{await call('saveSettings',{values:{'Application Name':$('setName').value,Timezone:$('setTz').value,'Default Currency':$('setCurrency').value,'Low Stock Default':$('setLow').value}});toast('Settings saved.');$('brand').textContent=$('setName').value.toUpperCase();}catch(e){toast(e.message,'error')}}async function makeBackup(){try{const r=await call('backup');toast('Backup created.');window.open(r.url,'_blank');}catch(e){toast(e.message,'error')}}
-start();
-</script></body></html>
+'use strict';
+const NAV_GROUPS = {
+  navMain:[['Dashboard','▦'],['Main Stock','▤'],['Products','▣']],
+  navOps:[['Stock In','↓'],['Outbound','↑'],['Return','↩'],['Others','＋'],['Damage','◇'],['Stock Adjustment','±']],
+  navSystem:[['Reports','▧'],['Entry History','◷'],['Activity Log','☷'],['Settings','⚙']]
+};
+const PAGE_SUB = {
+  Dashboard:'Your inventory at a glance',Products:'Create, edit and organize your product catalog',
+  'Stock In':'Record incoming inventory from suppliers and sources',
+  Outbound:'Record inventory dispatched for customer orders',
+  Return:'Record returned products back into inventory',
+  Others:'Record samples, photoshoot, PR and internal usage',
+  Damage:'Record damaged or unusable inventory',
+  'Stock Adjustment':'Reconcile physical stock with ledger balances',
+  'Main Stock':'Live stock position calculated from the central ledger',
+  Reports:'Generate, filter and export inventory reports',
+  'Entry History':'Search, review, edit and void ledger transactions',
+  'Activity Log':'Audit trail of system and inventory activities',
+  Settings:'Application preferences, backup and system information'
+};
+const TX_TYPES = {'Stock In':'STOCK_IN','Outbound':'OUTBOUND','Return':'RETURN','Others':'OTHERS','Damage':'DAMAGE','Stock Adjustment':'ADJUSTMENT'};
+const REPORT_TYPES = [
+  ['summary','Stock Summary'],['stockin','Stock In Report'],['outbound','Outbound Report'],
+  ['return','Return Report'],['others','Others Report'],['damage','Damage Report'],
+  ['adjustment','Stock Adjustment Report'],['movement','Stock Movement Report'],
+  ['ledger','Product-wise Ledger'],['negative','Negative Stock Report'],['low','Low Stock Report']
+];
+let currentPage='Dashboard', products=[], allProducts=[], settings={}, currentStock=[], chartReady=false, lastReport=null;
+let historyPage=1, activityPage=1, historyRowsCache=[], activityRowsCache=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v===null||v===undefined?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const moneyQty=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:3});
+const todayText=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+function api(action,payload={}) {
+  return new Promise((resolve,reject)=>{
+    if(typeof google==='undefined'||!google.script||!google.script.run) return reject(new Error('Google Apps Script bridge is unavailable. Open the deployed Web App URL.'));
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(err=>reject(new Error(err&&err.message?err.message:String(err)))).api(action,payload);
+  });
+}
+function setBusy(on,msg){$('loading').classList.toggle('show',!!on);if(msg)$('loading').querySelector('.loader').textContent=msg;}
+function toast(message,type='success'){
+  const host=$('toast'),node=document.createElement('div');node.className='toast-msg '+type;node.textContent=message;host.appendChild(node);
+  setTimeout(()=>node.remove(),4500);
+}
+function navBuild(){
+  Object.keys(NAV_GROUPS).forEach(group=>{
+    $(group).innerHTML=NAV_GROUPS[group].map(([name,ico])=>`<button type="button" data-page="${esc(name)}" class="${name===currentPage?'active':''}" onclick="goPage('${esc(name)}')"><span class="ico">${ico}</span>${esc(name)}</button>`).join('');
+  });
+}
+function goPage(name){
+  currentPage=name;navBuild();$('sidebar').classList.remove('open');
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+  $('pageTitle').textContent=name;$('pageSub').textContent=PAGE_SUB[name]||'';
+  loadPage();
+}
+function refreshPage(){loadPage(true);}
+async function startApp(){
+  try{
+    setBusy(true,'Connecting to inventory database…');
+    const init=await api('init');products=init.products||[];settings={appName:init.appName,timezone:init.timezone,currency:init.currency,version:init.version};
+    $('brand').innerHTML=esc(init.appName||'INVENTORY & STOCK')+'<small>MANAGEMENT WORKSPACE</small>';
+    $('connection').textContent='Google Sheets Connected';$('sideVersion').textContent='Version '+(init.version||'2.0.0');
+    navBuild();setBusy(false);renderDashboard(init.dashboard||{}); 
+  }catch(e){setBusy(false);$('page-Dashboard').innerHTML=`<div class="notice error"><b>Unable to connect.</b><br>${esc(e.message)}<br><br>Open the bound Google Spreadsheet, run <b>setupInventorySystem()</b> from Apps Script, authorize permissions and redeploy the Web App.</div>`;toast(e.message,'error');}
+}
+async function loadPage(force=false){
+  try{
+    setBusy(true);
+    if(currentPage==='Dashboard') await loadDashboard();
+    else if(currentPage==='Products') await loadProducts();
+    else if(TX_TYPES[currentPage]) await loadEntryPage();
+    else if(currentPage==='Main Stock') await loadMainStock();
+    else if(currentPage==='Reports') await loadReportsPage();
+    else if(currentPage==='Entry History') await loadHistory();
+    else if(currentPage==='Activity Log') await loadActivity();
+    else if(currentPage==='Settings') await loadSettings();
+  }catch(e){toast(e.message,'error');$('page-'+currentPage).innerHTML=`<div class="notice error">${esc(e.message)}</div>`;}
+  finally{setBusy(false);}
+}
+function pageEl(){return $('page-'+currentPage);}
+function metricCard(label,value,note='',tone=''){return `<div class="card"><div class="metric-label">${esc(label)}</div><div class="metric ${tone}">${esc(moneyQty(value))}</div><div class="metric-note">${esc(note)}</div></div>`;}
+function rangeControls(idPrefix='dash'){
+  return `<div class="panel"><div class="panel-head"><div><h3>Dashboard Date Filter</h3><div class="panel-sub">Period movement changes with the selected range. Current stock always shows the latest balance.</div></div></div><div class="toolbar"><div class="field"><label>Quick Range</label><select id="${idPrefix}Range" onchange="dashboardRangeChanged()"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d" selected>Last 7 Days</option><option value="30d">Last 30 Days</option><option value="month">This Month</option><option value="prevmonth">Previous Month</option><option value="custom">Custom Range</option></select></div><div class="field"><label>From Date</label><input type="date" id="${idPrefix}From"></div><div class="field"><label>To Date</label><input type="date" id="${idPrefix}To"></div><button class="btn blue" onclick="loadDashboard()">Apply Filter</button></div></div>`;
+}
+async function loadDashboard(){
+  const range=$('dashRange')?.value||'7d',start=$('dashFrom')?.value||'',end=$('dashTo')?.value||'';
+  const data=await api('dashboard',{range,start,end});renderDashboard(data);
+}
+function dashboardRangeChanged(){
+  const isCustom=$('dashRange').value==='custom';$('dashFrom').disabled=!isCustom;$('dashTo').disabled=!isCustom;
+}
+function renderDashboard(d){
+  const target=$('page-Dashboard'),t=d.today||{};
+  target.innerHTML=`
+    <div class="cards">
+      ${metricCard('Total Active Products',d.active,'Active product catalog')}
+      ${metricCard('Total Current Stock',d.totalStock,'Latest ledger balance')}
+      ${metricCard('Stock In · Selected Period',d.stockIn,'Units received','green')}
+      ${metricCard('Outbound · Selected Period',d.outbound,'Units dispatched','')}
+      ${metricCard('Returns · Selected Period',d.returns,'Units returned','green')}
+      ${metricCard('Others · Selected Period',d.others,'Internal / other usage')}
+      ${metricCard('Damage · Selected Period',d.damage,'Damaged units','red')}
+      ${metricCard('Adjustments · Selected Period',d.adjustments,'Net movement')}
+      ${metricCard('Low Stock Products',d.low,'At or below threshold','amber')}
+      ${metricCard('Negative Stock Products',d.negative,'Requires attention','red')}
+    </div>
+    ${rangeControls()}
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><div><h3>Daily Stock In vs Outbound</h3><div class="panel-sub">${esc(d.start||'')} to ${esc(d.end||'')}</div></div></div><div id="dailyChart" class="chart"></div></div>
+      <div class="panel"><div class="panel-head"><div><h3>Monthly Stock In vs Outbound</h3><div class="panel-sub">Monthly movement in selected range</div></div></div><div id="monthlyChart" class="chart"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><h3>Product-wise Current Stock</h3></div><div id="productChart" class="chart small-chart"></div></div>
+      <div class="panel"><div class="panel-head"><h3>Transaction Type Distribution</h3></div><div id="typeChart" class="chart small-chart"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><h3>Return & Damage Overview</h3></div><div id="returnChart" class="chart small-chart"></div></div>
+      <div class="panel"><div class="panel-head"><h3>Stock Alerts</h3><span class="tag yellow">Live</span></div><div id="alertList"></div></div>
+    </div>`;
+  $('dashRange').value='7d';$('dashFrom').value=d.start||'';$('dashTo').value=d.end||'';dashboardRangeChanged();
+  drawDashboardCharts(d);
+  renderDashboardAlerts(d);
+}
+function drawDashboardCharts(d){
+  const draw=()=>{
+    if(!window.google||!google.visualization){drawFallbackCharts(d);return;}
+    const daily=(d.daily||[]).map(x=>[x.date,Number(x.stockIn),Number(x.outbound)]);
+    const monthly=(d.monthly||[]).map(x=>[x.month,Number(x.stockIn),Number(x.outbound)]);
+    drawCombo('dailyChart','Date',['Stock In','Outbound'],daily);
+    drawCombo('monthlyChart','Month',['Stock In','Outbound'],monthly);
+    drawBars('productChart',(d.top||[]).map(x=>[x.name,Number(x.current)]),'Current Stock');
+    const typeRows=Object.entries(d.typeCount||{}).map(([k,v])=>[k.replace('_',' '),Number(v)]);
+    drawPie('typeChart',typeRows);
+    drawBars('returnChart',[['Returns',Number(d.returnDamage?.returns||0)],['Damage',Number(d.returnDamage?.damage||0)]],'Quantity');
+  };
+  if(window.google&&google.charts&&chartReady)draw();
+  else if(window.google&&google.charts){google.charts.setOnLoadCallback(()=>{chartReady=true;draw();});}
+  else drawFallbackCharts(d);
+}
+function drawCombo(id,xTitle,series,rows){
+  const el=$(id);if(!rows.length){el.innerHTML='<div class="empty">No data available for this period.</div>';return;}
+  const data=google.visualization.arrayToDataTable([[xTitle,...series],...rows]);
+  new google.visualization.ColumnChart(el).draw(data,{height:260,legend:{position:'top',textStyle:{fontSize:10}},chartArea:{left:42,top:28,width:'86%',height:'72%'},vAxis:{minValue:0,textStyle:{fontSize:9}},hAxis:{textStyle:{fontSize:9}},colors:['#26966b','#e2a047']});
+}
+function drawBars(id,rows,title){
+  const el=$(id);if(!rows.length){el.innerHTML='<div class="empty">No data available.</div>';return;}
+  const data=google.visualization.arrayToDataTable([[title,'Quantity'],...rows]);
+  new google.visualization.BarChart(el).draw(data,{height:225,legend:{position:'none'},chartArea:{left:115,top:12,width:'75%',height:'82%'},hAxis:{minValue:0,textStyle:{fontSize:9}},vAxis:{textStyle:{fontSize:9}},colors:['#5275d6']});
+}
+function drawPie(id,rows){
+  const el=$(id);if(!rows.length){el.innerHTML='<div class="empty">No transactions in this period.</div>';return;}
+  const data=google.visualization.arrayToDataTable([['Type','Count'],...rows]);
+  new google.visualization.PieChart(el).draw(data,{height:225,chartArea:{width:'90%',height:'85%'},legend:{position:'right',textStyle:{fontSize:9}},pieHole:.35});
+}
+function drawFallbackCharts(d){
+  const bars=(rows)=>rows.length?`<div class="chart-fallback">${rows.map(r=>`<div class="chart-row"><span class="chart-label">${esc(r[0])}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,Math.abs(r[1])/(Math.max(1,...rows.map(x=>Math.abs(x[1]))))*100)}%"></div></div><b class="chart-value">${moneyQty(r[1])}</b></div>`).join('')}</div>`:'<div class="empty">No data available.</div>';
+  $('dailyChart').innerHTML=bars((d.daily||[]).map(x=>[x.date,x.stockIn+x.outbound]));
+  $('monthlyChart').innerHTML=bars((d.monthly||[]).map(x=>[x.month,x.stockIn+x.outbound]));
+  $('productChart').innerHTML=bars((d.top||[]).map(x=>[x.name,x.current]));
+  $('typeChart').innerHTML=bars(Object.entries(d.typeCount||{}));
+  $('returnChart').innerHTML=bars([['Returns',d.returnDamage?.returns||0],['Damage',d.returnDamage?.damage||0]]);
+}
+function renderDashboardAlerts(d){
+  const rows=(d.top||[]).filter(x=>x.current<0);
+  const low=(d.top||[]).filter(x=>x.current>=0&&x.current<=x.threshold);
+  $('alertList').innerHTML=`
+    <div class="notice error"><b>${moneyQty(d.negative||0)} negative-stock products</b><br>Negative balances are allowed but need review.</div>
+    <div class="notice warn"><b>${moneyQty(d.low||0)} low-stock products</b><br>Products at or below their configured threshold.</div>
+    <button class="btn secondary small" onclick="goPage('Main Stock')">Open Main Stock →</button>`;
+}
+async function loadProducts(){
+  allProducts=await api('products',{status:'All'});products=allProducts.filter(p=>p.status==='Active');
+  renderProducts();
+}
+function renderProducts(){
+  const target=$('page-Products');
+  target.innerHTML=`
+    <div class="panel">
+      <div class="panel-head"><div><h3>Product Management</h3><div class="panel-sub">Manage product IDs, SKU, categories, units and low-stock thresholds.</div></div><button class="btn green" onclick="openProductModal()">＋ Add Product</button></div>
+      <div class="toolbar"><div class="field"><label>Search Product</label><input id="productSearch" placeholder="Search name, ID, SKU…" oninput="filterProductTable()"></div><div class="field"><label>Status</label><select id="productStatus" onchange="filterProductTable()"><option>All</option><option>Active</option><option>Inactive</option></select></div></div>
+      <div class="summary-strip"><span>Total products: <b>${allProducts.length}</b></span><span>Active: <b>${allProducts.filter(p=>p.status==='Active').length}</b></span><span>Inactive: <b>${allProducts.filter(p=>p.status==='Inactive').length}</b></span><span>Opening stock: <b>0 for all products</b></span></div>
+      <div class="table-wrap"><table><thead><tr><th>Product ID</th><th>Product Name</th><th>SKU</th><th>Category</th><th>Unit</th><th>Low Stock Threshold</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="productRows">${productRows(allProducts)}</tbody></table></div>
+    </div>`;
+}
+function productRows(rows){
+  return rows.map(p=>`<tr><td>${esc(p.id)}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.sku||'—')}</td><td>${esc(p.category||'—')}</td><td>${esc(p.unit)}</td><td>${moneyQty(p.threshold)}</td><td><span class="pill ${p.status==='Active'?'green':'yellow'}">${esc(p.status)}</span></td><td>${esc(String(p.created||'').slice(0,10)||'—')}</td><td><div class="actions"><button class="btn secondary small" onclick="openProductModal('${esc(p.id)}')">Edit</button><button class="btn ${p.status==='Active'?'red':'secondary'} small" onclick="changeProductStatus('${esc(p.id)}','${p.status==='Active'?'Inactive':'Active'}')">${p.status==='Active'?'Deactivate':'Activate'}</button></div></td></tr>`).join('')||'<tr><td colspan="9" class="empty">No products found.</td></tr>';
+}
+function filterProductTable(){
+  const q=($('productSearch').value||'').toLowerCase(),s=$('productStatus').value;
+  const rows=allProducts.filter(p=>(s==='All'||p.status===s)&&[p.id,p.name,p.sku,p.category].join(' ').toLowerCase().includes(q));
+  $('productRows').innerHTML=productRows(rows);
+}
+function openProductModal(id=''){
+  const p=allProducts.find(x=>x.id===id)||{};
+  $('modalRoot').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><h3>${p.id?'Edit Product':'Add New Product'}</h3><div class="modal-grid">
+    <div class="field"><label>Product Name *</label><input id="fName" value="${esc(p.name||'')}" placeholder="Enter product name"></div>
+    <div class="field"><label>Product SKU</label><input id="fSku" value="${esc(p.sku||'')}" placeholder="Optional SKU"></div>
+    <div class="field"><label>Product Category</label><input id="fCategory" value="${esc(p.category||'')}" placeholder="Optional category"></div>
+    <div class="field"><label>Unit *</label><input id="fUnit" value="${esc(p.unit||'pcs')}" placeholder="pcs, box, set…"></div>
+    <div class="field"><label>Low Stock Alert Threshold</label><input id="fThreshold" type="number" min="0" step="any" value="${p.threshold??(settings.lowStockDefault||5)}"></div>
+    <div class="field"><label>Product Status</label><select id="fStatus"><option ${p.status!=='Inactive'?'selected':''}>Active</option><option ${p.status==='Inactive'?'selected':''}>Inactive</option></select></div>
+  </div><div class="notice info">Opening stock will always be 0. Stock will increase only through Stock In or Return transactions.</div>
+  <div class="modal-foot"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn green" onclick="saveProduct('${esc(p.id||'')}')">Save Product</button></div></div></div>`;
+}
+async function saveProduct(id){
+  try{
+    const r=await api('saveProduct',{id,name:$('fName').value,sku:$('fSku').value,category:$('fCategory').value,unit:$('fUnit').value,threshold:$('fThreshold').value,status:$('fStatus').value});
+    closeModal();if(r.warnings?.length)toast(r.warnings.join(' '),'error');else toast('Product saved successfully.');
+    await loadProducts();
+  }catch(e){toast(e.message,'error');}
+}
+async function changeProductStatus(id,status){
+  if(!confirm(`Are you sure you want to ${status.toLowerCase()} this product? Historical transactions will remain available.`))return;
+  try{await api('setProductStatus',{id,status});toast('Product status updated.');await loadProducts();}
+  catch(e){toast(e.message,'error');}
+}
+function closeModal(){$('modalRoot').innerHTML='';}
+async function loadEntryPage(){
+  if(!allProducts.length)allProducts=await api('products',{status:'All'});
+  products=allProducts.filter(p=>p.status==='Active');
+  renderEntryForm();
+}
+function renderEntryForm(){
+  const page=currentPage,type=TX_TYPES[page];
+  const date=todayText();
+  const isAdjustment=page==='Stock Adjustment';
+  const reasonLabel=page==='Others'?'Category / Purpose':page==='Damage'?'Damage Reason':page==='Stock Adjustment'?'Adjustment Reason':page==='Return'?'Return Reason':'Category / Reason';
+  const reasonOptions=page==='Others'?['Photoshoot','PR','Sample','Internal Use','Marketing','Other']:page==='Damage'?['Damaged in warehouse','Manufacturing defect','Courier damage','Expired / unusable','Other']:page==='Return'?['Customer Return','Courier Return','Exchange Return','Other']:[];
+  $('page-'+page).innerHTML=`
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head"><div><h3>${esc(page)} Entry</h3><div class="panel-sub">Add multiple product rows in one atomic submission.</div></div><span class="tag blue">Bulk Entry</span></div>
+        <div class="row">
+          <div class="field"><label>Transaction Date *</label><input type="date" id="entryDate" value="${date}"></div>
+          <div class="field"><label>Reference / Order ID</label><input id="entryReference" placeholder="Optional reference"></div>
+        </div>
+        ${isAdjustment?'<div class="notice warn">Adjustment requires a reason and a direction for each product row.</div>':''}
+        <div class="panel-head" style="margin:15px 0 10px"><h3>Product & Quantity</h3><button class="btn secondary small" onclick="addEntryRow()">＋ Add Row</button></div>
+        <div class="small" style="margin:0 0 9px">Select product, quantity${isAdjustment?', direction':''}${reasonOptions.length||isAdjustment?', reason':''} and remarks.</div>
+        <div id="entryRows"></div>
+        <div class="entry-summary"><b id="entryTotal">Total quantity: 0</b><span class="muted" id="entryRowCount">0 product rows</span></div>
+        <div class="field"><label>Batch Remarks (Optional)</label><textarea id="batchRemarks" rows="2" placeholder="Additional note for this submission"></textarea></div>
+        <button class="btn green" id="entrySubmit" style="width:100%" onclick="submitEntry('${type}')">Save ${esc(page)} Transaction</button>
+        <div class="small" style="margin-top:10px">All rows are validated on the server before saving. Negative stock is permitted and will generate a warning.</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h3>Current Stock Reference</h3><div class="panel-sub">Latest ledger balance before this submission.</div></div><button class="btn secondary small" onclick="loadEntryStock()">Refresh</button></div>
+        <div class="field"><label>Search Product Stock</label><input id="entryStockSearch" placeholder="Search product name or ID" oninput="filterEntryStock()"></div>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Current Stock</th><th>Status</th></tr></thead><tbody id="entryStockRows"><tr><td colspan="3" class="empty">Loading stock…</td></tr></tbody></table></div>
+        <div class="notice info" style="margin-top:13px">Stock availability is shown for reference. Outbound, Others and Damage are not blocked when they result in negative stock.</div>
+      </div>
+    </div>`;
+  addEntryRow();loadEntryStock();
+}
+function addEntryRow(data={}){
+  const page=currentPage,isAdj=page==='Stock Adjustment';
+  const reasonOpts=page==='Others'?['Photoshoot','PR','Sample','Internal Use','Marketing','Other']:page==='Damage'?['Damaged in warehouse','Manufacturing defect','Courier damage','Expired / unusable','Other']:page==='Return'?['Customer Return','Courier Return','Exchange Return','Other']:[];
+  const productOptions=products.map(p=>`<option value="${esc(p.id)}" ${p.id===data.productId?'selected':''}>${esc(p.name)} · ${esc(p.id)}</option>`).join('');
+  const reasonInput=reasonOpts.length?`<select class="line-reason"><option value="">Select reason / purpose *</option>${reasonOpts.map(x=>`<option ${data.reason===x?'selected':''}>${x}</option>`).join('')}</select>`:isAdj?'<input class="line-reason" placeholder="Reason *" value="'+esc(data.reason||'')+'">':'<input class="line-reason" placeholder="Reason / category (optional)" value="'+esc(data.reason||'')+'">';
+  const row=document.createElement('div');row.className='entry-line';
+  row.innerHTML=`<select class="line-product product"><option value="">Select product *</option>${productOptions}</select>
+    <input class="line-qty" type="number" min="0.0001" step="any" placeholder="Quantity *" value="${esc(data.quantity??'')}" oninput="sumEntryRows()">
+    ${isAdj?`<select class="line-direction"><option ${data.direction!=='Decrease'?'selected':''}>Increase</option><option ${data.direction==='Decrease'?'selected':''}>Decrease</option></select>`:reasonInput}
+    ${isAdj?'<input class="line-reason" placeholder="Reason *" value="'+esc(data.reason||'')+'">':''}
+    <input class="line-remarks" placeholder="Remarks" value="${esc(data.remarks||'')}">
+    <button class="remove" type="button" title="Remove row" onclick="this.parentElement.remove();if(!$('entryRows').children.length)addEntryRow();sumEntryRows()">×</button>`;
+  $('entryRows').appendChild(row);sumEntryRows();
+}
+function sumEntryRows(){
+  const rows=[...document.querySelectorAll('#entryRows .entry-line')];
+  const total=rows.reduce((s,r)=>s+(Number(r.querySelector('.line-qty').value)||0),0);
+  $('entryTotal').textContent='Total quantity: '+moneyQty(total);$('entryRowCount').textContent=rows.length+' product row(s)';
+}
+async function submitEntry(type){
+  const btn=$('entrySubmit');if(btn.disabled)return;
+  const rows=[...document.querySelectorAll('#entryRows .entry-line')].map(row=>({
+    productId:row.querySelector('.line-product').value,quantity:row.querySelector('.line-qty').value,
+    direction:row.querySelector('.line-direction')?.value||'',
+    reason:row.querySelector('.line-reason')?.value||'',
+    remarks:row.querySelector('.line-remarks').value
+  }));
+  const requestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'REQ-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+  if(!rows.length||rows.some(r=>!r.productId||!(Number(r.quantity)>0)||!Number.isFinite(Number(r.quantity))))return toast('Complete every product row with a valid product and positive quantity.','error');
+  if(type==='ADJUSTMENT'&&rows.some(r=>!r.reason.trim()))return toast('Every adjustment row requires a reason.','error');
+  if(['OTHERS','DAMAGE'].includes(type)&&rows.some(r=>!r.reason.trim()))return toast('Every row requires a category or reason.','error');
+  btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const result=await api('saveTransactions',{type,date:$('entryDate').value,reference:$('entryReference').value,remarks:$('batchRemarks').value,requestId,rows});
+    toast(`${result.count||rows.length} ledger entries saved. Total quantity: ${moneyQty(result.total||0)}.`);
+    if(result.warnings?.length)toast('Negative stock warning: '+result.warnings.map(w=>w.productName+' ('+w.balance+')').join(', '),'error');
+    $('batchRemarks').value='';$('entryRows').innerHTML='';addEntryRow();await loadEntryStock();
+  }catch(e){toast(e.message,'error');}
+  finally{btn.disabled=false;btn.textContent='Save '+currentPage+' Transaction';}
+}
+async function loadEntryStock(){
+  try{const data=await api('stock',{});currentStock=data.rows||[];renderEntryStock(currentStock);}
+  catch(e){$('entryStockRows').innerHTML=`<tr><td colspan="3">${esc(e.message)}</td></tr>`;}
+}
+function renderEntryStock(rows){
+  $('entryStockRows').innerHTML=rows.map(r=>`<tr><td>${esc(r.name)}</td><td><b class="${r.current<0?'':' '}">${moneyQty(r.current)}</b></td><td><span class="pill ${r.status==='Negative Stock'?'red':r.status==='Low Stock'?'yellow':'green'}">${esc(r.status)}</span></td></tr>`).join('')||'<tr><td colspan="3" class="empty">No products available.</td></tr>';
+}
+function filterEntryStock(){
+  const q=$('entryStockSearch').value.toLowerCase();renderEntryStock(currentStock.filter(r=>(r.name+' '+r.id).toLowerCase().includes(q)));
+}
+async function loadMainStock(){
+  const d=await api('stock',{});currentStock=d.rows||[];
+  renderMainStock(d);
+}
+function renderMainStock(d){
+  $('page-Main Stock').innerHTML=`
+    <div class="cards">
+      ${metricCard('Total Inventory Quantity',d.total,'Sum of current product balances')}
+      ${metricCard('Active Products',d.active,'Active catalog items')}
+      ${metricCard('Low Stock Products',d.low,'At or below threshold','amber')}
+      ${metricCard('Negative Stock Products',d.negative,'Negative balance warning','red')}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h3>Main Stock / Current Stock</h3><div class="panel-sub">All balances are recalculated from the central ledger.</div></div><div class="actions"><button class="btn secondary" onclick="exportStock('xlsx')">Export Excel</button><button class="btn secondary" onclick="exportStock('pdf')">Export PDF</button></div></div>
+      <div class="toolbar">
+        <div class="field"><label>Search Product</label><input id="stockSearch" placeholder="Name, ID, SKU…" oninput="filterStock()"></div>
+        <div class="field"><label>Stock Filter</label><select id="stockFilter" onchange="filterStock()"><option value="">All Products</option><option value="low">Low Stock</option><option value="negative">Negative Stock</option><option value="zero">Zero Stock</option><option value="normal">Normal</option></select></div>
+        <div class="field"><label>Sort By</label><select id="stockSort" onchange="filterStock()"><option value="name">Product Name A-Z</option><option value="high">Highest Stock</option><option value="low">Lowest Stock</option></select></div>
+        <div class="field"><label>Stock As Of Date</label><input type="date" id="stockAsOf" value="${todayText()}" onchange="filterStock()"></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Product ID</th><th>Product Name</th><th>Opening</th><th>Stock In</th><th>Outbound</th><th>Return</th><th>Others</th><th>Damage</th><th>Adjustments</th><th>Current Stock</th><th>Status</th></tr></thead><tbody id="stockRows">${stockRows(d.rows||[])}</tbody></table></div>
+      <div class="summary-strip"><span>Products shown: <b id="stockCount">${(d.rows||[]).length}</b></span><span>As of: <b id="stockDate">${esc(d.asOf||'')}</b></span></div>
+    </div>`;
+}
+function stockRows(rows){
+  return rows.map(r=>`<tr><td>${esc(r.id)}</td><td><b>${esc(r.name)}</b><div class="small">${esc(r.sku||'')}</div></td><td>0</td><td>${moneyQty(r.stockIn)}</td><td>${moneyQty(r.outbound)}</td><td>${moneyQty(r.returns)}</td><td>${moneyQty(r.others)}</td><td>${moneyQty(r.damage)}</td><td>${moneyQty(r.adjustments)}</td><td><b style="color:${r.current<0?'var(--red)':'var(--ink)'}">${moneyQty(r.current)}</b></td><td><span class="pill ${r.status==='Negative Stock'?'red':r.status==='Low Stock'?'yellow':'green'}">${esc(r.status)}</span></td></tr>`).join('')||'<tr><td colspan="11" class="empty">No products found.</td></tr>';
+}
+async function filterStock(){
+  const d=await api('stock',{search:$('stockSearch').value,filter:$('stockFilter').value,sort:$('stockSort').value,asOf:$('stockAsOf').value});
+  $('stockRows').innerHTML=stockRows(d.rows||[]);$('stockCount').textContent=(d.rows||[]).length;$('stockDate').textContent=d.asOf||'';
+}
+async function exportStock(format){
+  try{const r=await api('export',{type:'summary',format,asOf:$('stockAsOf').value||todayText(),end:$('stockAsOf').value||todayText()});window.open(r.url,'_blank');toast('Stock summary export created.');}
+  catch(e){toast(e.message,'error');}
+}
+async function loadReportsPage(){
+  allProducts=await api('products',{status:'All'});
+  $('page-Reports').innerHTML=`
+    <div class="panel">
+      <div class="panel-head"><div><h3>Inventory Reports</h3><div class="panel-sub">Select a report, apply filters, preview and export.</div></div><span class="tag blue">11 Report Types</span></div>
+      <div class="grid3">
+        <div class="field"><label>Report Type</label><select id="reportType">${REPORT_TYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div>
+        <div class="field"><label>Product</label><select id="reportProduct"><option value="">All Products</option>${allProducts.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.id)}</option>`).join('')}</select></div>
+        <div class="field"><label>Sort</label><select id="reportSort"><option value="">Default</option><option value="product">Product Name</option><option value="quantity">Quantity</option></select></div>
+        <div class="field"><label>Start Date</label><input type="date" id="reportStart"></div>
+        <div class="field"><label>End Date / As of Date</label><input type="date" id="reportEnd" value="${todayText()}"></div>
+        <div class="field"><label>Search</label><input id="reportSearch" placeholder="Search report records…"></div>
+      </div>
+      <div class="toolbar"><button class="btn blue" onclick="runReport()">Generate Report</button><button class="btn secondary" onclick="exportCurrentReport('xlsx')">Export Excel (.xlsx)</button><button class="btn secondary" onclick="exportCurrentReport('pdf')">Export PDF</button><button class="btn secondary" onclick="window.print()">Print Report</button></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h3 id="reportHeading">Report Preview</h3><div class="panel-sub" id="reportMeta">Choose filters and generate a report.</div></div></div><div id="reportSummary" class="summary-strip"></div><div class="table-wrap" id="reportTable"><div class="empty">No report generated yet.</div></div></div>`;
+  $('reportType').addEventListener('change',()=>{$('reportProduct').disabled=$('reportType').value!=='ledger'&&false;});
+}
+function reportParams(){
+  return {type:$('reportType').value,productId:$('reportProduct').value,start:$('reportStart').value,end:$('reportEnd').value,asOf:$('reportEnd').value||todayText(),search:$('reportSearch').value,sort:$('reportSort').value};
+}
+async function runReport(){
+  try{
+    const p=reportParams();if(p.type==='ledger'&&!p.productId)return toast('Select a product for Product-wise Ledger.','error');
+    const result=await api('report',p);lastReport={params:p,result};
+    $('reportHeading').textContent=REPORT_TYPES.find(x=>x[0]===p.type)?.[1]||'Report Preview';
+    $('reportMeta').textContent=`${result.count??(result.rows||[]).length} records · ${result.start||'All dates'} to ${result.end||p.asOf}`;
+    $('reportSummary').innerHTML=`<span>Rows: <b>${(result.rows||[]).length}</b></span><span>Total Quantity: <b>${moneyQty(result.total||0)}</b></span>${result.signedTotal!==undefined?`<span>Net Movement: <b>${moneyQty(result.signedTotal)}</b></span>`:''}`;
+    renderGenericTable($('reportTable'),result.rows||[]);
+  }catch(e){toast(e.message,'error');}
+}
+function renderGenericTable(target,rows){
+  if(!rows.length){target.innerHTML='<div class="empty">No records match the selected filters.</div>';return;}
+  const keys=Object.keys(rows[0]);target.innerHTML=`<table><thead><tr>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${keys.map(k=>`<td>${esc(typeof r[k]==='object'&&r[k]!==null?JSON.stringify(r[k]):r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+async function exportCurrentReport(format){
+  try{
+    const p=lastReport?.params||reportParams();const r=await api('export',{...p,format});
+    window.open(r.url,'_blank');toast(`${format.toUpperCase()} export created: ${r.name}`);
+  }catch(e){toast(e.message,'error');}
+}
+async function loadHistory(){
+  const rows=await api('transactions',{page:1,pageSize:100});historyRowsCache=rows.rows||rows;
+  allProducts=await api('products',{status:'All'});
+  renderHistoryPage(rows);
+}
+function renderHistoryPage(result){
+  const rows=result.rows||result;const total=result.total??rows.length;
+  $('page-Entry History').innerHTML=`
+    <div class="panel">
+      <div class="panel-head"><div><h3>Transaction History</h3><div class="panel-sub">All inventory movements from the central Stock Ledger.</div></div><span class="tag blue">${total} Records</span></div>
+      <div class="toolbar">
+        <div class="field"><label>Search</label><input id="historySearch" placeholder="Transaction ID, product, reference…" oninput="filterHistory()"></div>
+        <div class="field"><label>Transaction Type</label><select id="historyType" onchange="filterHistory()"><option>All</option>${Object.values(TX_TYPES).map(t=>`<option value="${t}">${t.replace('_',' ')}</option>`).join('')}</select></div>
+        <div class="field"><label>Product</label><select id="historyProduct" onchange="filterHistory()"><option value="">All Products</option>${allProducts.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>From</label><input id="historyStart" type="date" onchange="filterHistory()"></div>
+        <div class="field"><label>To</label><input id="historyEnd" type="date" onchange="filterHistory()"></div>
+        <button class="btn secondary" onclick="loadHistory()">Refresh</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Transaction ID</th><th>Type</th><th>Product</th><th>Quantity</th><th>Signed Qty</th><th>Reference</th><th>Remarks</th><th>Created At</th><th>Actions</th></tr></thead><tbody id="historyRows">${historyTableRows(rows)}</tbody></table></div>
+      <div class="pagination"><span id="historyCount">Showing ${rows.length} of ${total}</span><div class="actions"><button class="btn secondary small" onclick="changeHistoryPage(-1)">Previous</button><button class="btn secondary small" onclick="changeHistoryPage(1)">Next</button></div></div>
+    </div>`;
+}
+function historyTableRows(rows){
+  return rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.id)}</td><td><span class="pill blue">${esc(r.type)}</span></td><td><b>${esc(r.productName)}</b><div class="small">${esc(r.productId)}</div></td><td>${moneyQty(r.quantity)}</td><td style="color:${r.signed<0?'var(--red)':'var(--green)'}">${r.signed>0?'+':''}${moneyQty(r.signed)}</td><td>${esc(r.reference||'—')}</td><td>${esc(r.remarks||'—')}</td><td>${esc(r.createdAt||'—')}</td><td><div class="actions"><button class="btn secondary small" onclick="openTransactionEdit('${esc(r.id)}')">Edit</button><button class="btn red small" onclick="voidTransaction('${esc(r.id)}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No transactions found.</td></tr>';
+}
+async function filterHistory(){
+  const params={search:$('historySearch').value,type:$('historyType').value,productId:$('historyProduct').value,start:$('historyStart').value,end:$('historyEnd').value,page:1,pageSize:100};
+  const result=await api('transactions',params);historyRowsCache=result.rows||result;$('historyRows').innerHTML=historyTableRows(historyRowsCache);
+  $('historyCount').textContent=`Showing ${historyRowsCache.length} of ${result.total??historyRowsCache.length}`;
+}
+async function changeHistoryPage(delta){
+  historyPage=Math.max(1,historyPage+delta);
+  const result=await api('transactions',{search:$('historySearch').value,type:$('historyType').value,productId:$('historyProduct').value,start:$('historyStart').value,end:$('historyEnd').value,page:historyPage,pageSize:100});
+  historyRowsCache=result.rows||result;$('historyRows').innerHTML=historyTableRows(historyRowsCache);$('historyCount').textContent=`Page ${historyPage} · ${historyRowsCache.length} records`;
+}
+async function openTransactionEdit(id){
+  try{
+    const r=await api('transactionDetail',{id});const productsForEdit=await api('products',{status:'All'});
+    const options=productsForEdit.map(p=>`<option value="${esc(p.id)}" ${p.id===r.productId?'selected':''}>${esc(p.name)} (${esc(p.status)})</option>`).join('');
+    $('modalRoot').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><h3>Edit Historical Transaction</h3><div class="notice warn">The existing Transaction ID will be retained. Stock balances and reports will be recalculated after saving.</div><div class="modal-grid">
+      <div class="field"><label>Transaction Date *</label><input type="date" id="editDate" value="${esc(r.date)}"></div>
+      <div class="field"><label>Transaction Type *</label><select id="editType">${Object.values(TX_TYPES).map(t=>`<option value="${t}" ${t===r.type?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>Product *</label><select id="editProduct">${options}</select></div>
+      <div class="field"><label>Quantity *</label><input type="number" id="editQty" min="0.0001" step="any" value="${r.quantity}"></div>
+      <div class="field"><label>Adjustment Direction</label><select id="editDirection"><option ${r.signed>=0?'selected':''}>Increase</option><option ${r.signed<0?'selected':''}>Decrease</option></select></div>
+      <div class="field"><label>Category / Reason</label><input id="editReason" value="${esc(r.reason)}"></div>
+      <div class="field"><label>Reference</label><input id="editReference" value="${esc(r.reference)}"></div>
+      <div class="field"><label>Remarks</label><input id="editRemarks" value="${esc(r.remarks)}"></div>
+    </div><div class="small">Transaction ID: ${esc(r.id)} · Created by: ${esc(r.createdBy||'Unavailable')}</div><div class="modal-foot"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn blue" onclick="saveTransactionEdit('${esc(r.id)}')">Update Transaction</button></div></div></div>`;
+  }catch(e){toast(e.message,'error');}
+}
+async function saveTransactionEdit(id){
+  try{
+    const result=await api('updateTransaction',{id,date:$('editDate').value,type:$('editType').value,productId:$('editProduct').value,quantity:$('editQty').value,direction:$('editDirection').value,reason:$('editReason').value,reference:$('editReference').value,remarks:$('editRemarks').value});
+    closeModal();toast(`Transaction updated. New current stock: ${moneyQty(result.currentStock)}${result.negativeStock?' · Negative stock warning':''}`,result.negativeStock?'error':'success');await loadHistory();
+  }catch(e){toast(e.message,'error');}
+}
+async function voidTransaction(id){
+  if(!confirm('Delete this transaction? It will be marked VOID for audit history and stock will be recalculated.'))return;
+  try{await api('deleteTransaction',{id});toast('Transaction deleted and stock recalculated.');await loadHistory();}
+  catch(e){toast(e.message,'error');}
+}
+async function loadActivity(){
+  const result=await api('activity',{page:1,pageSize:150});activityRowsCache=result.rows||result;renderActivityPage(activityRowsCache,result.total??activityRowsCache.length);
+}
+function renderActivityPage(rows,total){
+  $('page-Activity Log').innerHTML=`
+    <div class="panel"><div class="panel-head"><div><h3>Activity Log / Audit Trail</h3><div class="panel-sub">Product changes, transaction creation/edit/deletion, exports and system actions.</div></div><span class="tag blue">${total} Activities</span></div>
+      <div class="toolbar"><div class="field"><label>Search Activity</label><input id="activitySearch" placeholder="Action, user, module, product…" oninput="filterActivity()"></div><div class="field"><label>From Date</label><input id="activityStart" type="date" onchange="filterActivity()"></div><div class="field"><label>To Date</label><input id="activityEnd" type="date" onchange="filterActivity()"></div><button class="btn secondary" onclick="loadActivity()">Refresh</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>User Email</th><th>Action</th><th>Module</th><th>Transaction ID</th><th>Product ID</th><th>Description</th></tr></thead><tbody id="activityRows">${activityTableRows(rows)}</tbody></table></div>
+      <div class="pagination"><span>${rows.length} activities shown</span><span class="small">Audit entries are retained in the Activity Log sheet.</span></div>
+    </div>`;
+}
+function activityTableRows(rows){
+  return rows.map(r=>`<tr><td>${esc(r.Timestamp||'')}</td><td>${esc(r['User Email']||'Unavailable')}</td><td><span class="pill blue">${esc(r.Action||'')}</span></td><td>${esc(r.Module||'')}</td><td>${esc(r['Transaction ID']||'—')}</td><td>${esc(r['Product ID']||'—')}</td><td>${esc(r.Description||'')}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No activity records found.</td></tr>';
+}
+async function filterActivity(){
+  const rows=await api('activity',{search:$('activitySearch').value,start:$('activityStart').value,end:$('activityEnd').value,page:1,pageSize:200});
+  activityRowsCache=rows.rows||rows;$('activityRows').innerHTML=activityTableRows(activityRowsCache);
+}
+async function loadSettings(){
+  const s=await api('settings');settings=s;renderSettings(s);
+}
+function renderSettings(s){
+  $('page-Settings').innerHTML=`
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><div><h3>Application Settings</h3><div class="panel-sub">Configure general application preferences.</div></div></div>
+        <div class="field"><label>Application Name</label><input id="settingName" value="${esc(s['Application Name']||'Inventory & Stock Management')}"></div>
+        <div class="field"><label>Timezone</label><input id="settingTimezone" value="${esc(s.Timezone||'Asia/Dhaka')}"></div>
+        <div class="field"><label>Default Currency</label><input id="settingCurrency" value="${esc(s['Default Currency']||'BDT')}"></div>
+        <div class="field"><label>Default Low Stock Threshold</label><input id="settingThreshold" type="number" min="0" value="${esc(s['Low Stock Default']??5)}"></div>
+        <button class="btn blue" onclick="saveSettings()">Save Settings</button>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h3>Backup & System Information</h3><div class="panel-sub">Create a separate copy of the inventory database.</div></div></div>
+        <div class="notice info">Backup creates a new Google Spreadsheet and does not overwrite the live database.</div>
+        <button class="btn secondary" onclick="createBackup()">Create Database Backup</button>
+        <div style="height:18px"></div>
+        <div class="summary-strip"><span>System Version: <b>${esc(s['System Version']||'2.0.0')}</b></span><span>Timezone: <b>${esc(s.Timezone||'Asia/Dhaka')}</b></span><span>Currency: <b>${esc(s['Default Currency']||'BDT')}</b></span></div>
+        <div class="small">Opening Stock Policy: ${esc(s['Opening Stock Policy']||'ZERO')}<br>Negative Stock: ${String(s['Allow Negative Stock']||true)}<br>Same-day order: ${esc(s['Same Day Sort Rule']||'Transaction Date, Created At, Transaction ID')}</div>
+      </div>
+    </div>`;
+}
+async function saveSettings(){
+  try{await api('saveSettings',{values:{'Application Name':$('settingName').value,Timezone:$('settingTimezone').value,'Default Currency':$('settingCurrency').value,'Low Stock Default':$('settingThreshold').value}});
+    toast('Settings saved successfully.');$('brand').innerHTML=esc($('settingName').value)+'<small>MANAGEMENT WORKSPACE</small>';
+  }catch(e){toast(e.message,'error');}
+}
+async function createBackup(){
+  try{setBusy(true,'Creating database backup…');const r=await api('backup');setBusy(false);toast('Backup created: '+r.name);window.open(r.url,'_blank');}
+  catch(e){setBusy(false);toast(e.message,'error');}
+}
+$('menuToggle').addEventListener('click',()=>{$('sidebar').classList.toggle('open');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+if(window.google&&google.charts){google.charts.load('current',{packages:['corechart']});google.charts.setOnLoadCallback(()=>{chartReady=true;if(currentPage==='Dashboard')loadDashboard().catch(()=>{});});}
+startApp();
+</script>
+</body>
+</html>
